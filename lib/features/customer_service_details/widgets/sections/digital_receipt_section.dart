@@ -1,14 +1,36 @@
 import 'package:final_depi/core/theme/app_colors.dart';
+import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:flutter/material.dart';
 
 import '../common/section_card.dart';
 import '../common/section_heading.dart';
 
 class DigitalReceiptSection extends StatelessWidget {
-  const DigitalReceiptSection({super.key});
+  final JobModel job;
+
+  const DigitalReceiptSection({super.key, required this.job});
+
+  String _formatAmount(double amount) {
+    return amount == amount.roundToDouble()
+        ? amount.toStringAsFixed(0)
+        : amount.toStringAsFixed(2);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final partsTotal = job.parts.fold<double>(
+      0,
+      (total, part) => total + (part.price * part.qty),
+    );
+
+    final displayedPartsAmount = job.partsAmount > 0
+        ? job.partsAmount
+        : partsTotal;
+
+    final totalAmount = job.totalAmount > 0
+        ? job.totalAmount
+        : job.baseAmount + displayedPartsAmount;
+
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -22,19 +44,28 @@ class DigitalReceiptSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const ReceiptRow(
-            label: 'Inspection & Diagnostic Fee',
-            value: 'EGP 100',
+
+          ReceiptRow(
+            label: 'Service Fee',
+            value: 'EGP ${_formatAmount(job.baseAmount)}',
           ),
-          const ReceiptRow(label: 'Labor & Repair Service', value: 'EGP 250'),
-          const ReceiptRow(label: 'Brass Compression Valve', value: 'EGP 120'),
-          const ReceiptRow(
-            label: 'Elite Concierge Discount',
-            value: '- EGP 50',
-            valueColor: ColorsApp.accentBlue,
-          ),
+
+          if (job.parts.isNotEmpty)
+            ...job.parts.map(
+              (part) => ReceiptRow(
+                label: '${part.name} (x${part.qty})',
+                value: 'EGP ${_formatAmount(part.price * part.qty)}',
+              ),
+            )
+          else if (displayedPartsAmount > 0)
+            ReceiptRow(
+              label: 'Parts & Materials',
+              value: 'EGP ${_formatAmount(displayedPartsAmount)}',
+            ),
+
           const SizedBox(height: 8),
-          const _PaymentSummary(),
+
+          _PaymentSummary(totalAmount: 'EGP ${_formatAmount(totalAmount)}'),
         ],
       ),
     );
@@ -84,7 +115,9 @@ class ReceiptRow extends StatelessWidget {
 }
 
 class _PaymentSummary extends StatelessWidget {
-  const _PaymentSummary();
+  final String totalAmount;
+
+  const _PaymentSummary({required this.totalAmount});
 
   @override
   Widget build(BuildContext context) {
@@ -94,13 +127,13 @@ class _PaymentSummary extends StatelessWidget {
         color: ColorsApp.blueColor,
         borderRadius: BorderRadius.circular(9),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Row(
             children: [
-              Expanded(
+              const Expanded(
                 child: Text(
-                  'Total Paid',
+                  'Total Amount',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -109,8 +142,8 @@ class _PaymentSummary extends StatelessWidget {
                 ),
               ),
               Text(
-                'EGP 420',
-                style: TextStyle(
+                totalAmount,
+                style: const TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
                   color: ColorsApp.primaryColor,
@@ -118,8 +151,8 @@ class _PaymentSummary extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 7),
-          Row(
+          const SizedBox(height: 7),
+          const Row(
             children: [
               Icon(
                 Icons.money_off_csred_outlined,
@@ -129,19 +162,9 @@ class _PaymentSummary extends StatelessWidget {
               SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'Cash',
+                  'Cash Payment',
                   style: TextStyle(fontSize: 9, color: ColorsApp.secondaryText),
                 ),
-              ),
-              Icon(
-                Icons.check_circle_outline,
-                size: 12,
-                color: ColorsApp.accentBlue,
-              ),
-              SizedBox(width: 3),
-              Text(
-                'Confirmed',
-                style: TextStyle(fontSize: 9, color: ColorsApp.accentBlue),
               ),
             ],
           ),

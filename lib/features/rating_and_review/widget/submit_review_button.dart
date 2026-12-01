@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class SubmitReviewButton extends StatelessWidget {
   const SubmitReviewButton({super.key, required this.onPressed});
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class SubmitReviewButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Submit Review & Tip',
+              'Submit Review',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             SizedBox(width: 8),

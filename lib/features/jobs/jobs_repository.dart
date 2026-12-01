@@ -139,49 +139,113 @@ class JobsRepository {
     ]),
   });
 
+  // Future<void> submitRating(
+  //   String jobId,
+  //   double rating, [
+  //   String? reviewText,
+  // ]) async {
+  //   final jobRef = _jobs.doc(jobId);
+  //   final data = (await jobRef.get()).data();
+  //   if (data == null) throw StateError('Job not found');
+  //   final oldRating = asDouble(data['rating']);
+  //   //************* M *****
+  //   if (oldRating != null) {
+  //     throw StateError('This job has already been rated.');
+  //   }
+  //   //
+  //   final techId = asString(data['technicianId']);
+
+  //   await jobRef.update({
+  //     'rating': rating,
+  //     'reviewText': (reviewText ?? '').trim(),
+  //   });
+
+  //   if (techId.isEmpty) return;
+  //   try {
+  //     await _db.runTransaction<void>((tx) async {
+  //       final techRef = _users.doc(techId);
+  //       final tech = (await tx.get(techRef)).data() ?? <String, dynamic>{};
+  //       final count = (asDouble(tech['reviewsCount']) ?? 0).toInt();
+  //       final avg = asDouble(tech['ratingAvg']) ?? 0;
+
+  //       int newCount;
+  //       double newAvg;
+  //       if (oldRating == null) {
+  //         newCount = count + 1;
+  //         newAvg = (avg * count + rating) / newCount;
+  //       } else if (count < 1) {
+  //         newCount = 1;
+  //         newAvg = rating;
+  //       } else {
+  //         newCount = count;
+  //         newAvg = (avg * count - oldRating + rating) / count;
+  //       }
+  //       tx.set(techRef, {
+  //         'ratingAvg': double.parse(newAvg.toStringAsFixed(2)),
+  //         'reviewsCount': newCount,
+  //       }, SetOptions(merge: true));
+  //     });
+  //   } on FirebaseException {}
+  // }
+
   Future<void> submitRating(
     String jobId,
     double rating, [
     String? reviewText,
   ]) async {
     final jobRef = _jobs.doc(jobId);
-    final data = (await jobRef.get()).data();
-    if (data == null) throw StateError('Job not found');
-    final oldRating = asDouble(data['rating']);
-    final techId = asString(data['technicianId']);
 
-    await jobRef.update({
-      'rating': rating,
-      'reviewText': (reviewText ?? '').trim(),
-    });
+    await _db.runTransaction<void>((tx) async {
+      // Get job data
+      final jobSnapshot = await tx.get(jobRef);
+      final data = jobSnapshot.data();
 
-    if (techId.isEmpty) return;
-    try {
-      await _db.runTransaction<void>((tx) async {
-        final techRef = _users.doc(techId);
-        final tech = (await tx.get(techRef)).data() ?? <String, dynamic>{};
-        final count = (asDouble(tech['reviewsCount']) ?? 0).toInt();
-        final avg = asDouble(tech['ratingAvg']) ?? 0;
+      if (data == null) {
+        throw StateError('Job not found');
+      }
 
-        int newCount;
-        double newAvg;
-        if (oldRating == null) {
-          newCount = count + 1;
-          newAvg = (avg * count + rating) / newCount;
-        } else if (count < 1) {
-          newCount = 1;
-          newAvg = rating;
-        } else {
-          newCount = count;
-          newAvg = (avg * count - oldRating + rating) / count;
-        }
+      // Prevent duplicate rating
+      final oldRating = asDouble(data['rating']);
+
+      if (oldRating != null) {
+        throw StateError('This job has already been rated.');
+      }
+
+      final techId = asString(data['technicianId']);
+
+      // Get technician data before writing
+      DocumentReference<Map<String, dynamic>>? techRef;
+      Map<String, dynamic> techData = {};
+
+      if (techId.isNotEmpty) {
+        techRef = _users.doc(techId);
+
+        final techSnapshot = await tx.get(techRef);
+        techData = techSnapshot.data() ?? <String, dynamic>{};
+      }
+
+      // Save customer rating and review
+      tx.update(jobRef, {
+        'rating': rating,
+        'reviewText': (reviewText ?? '').trim(),
+      });
+
+      // Update technician rating
+      if (techRef != null) {
+        final count = (asDouble(techData['reviewsCount']) ?? 0).toInt();
+        final avg = asDouble(techData['ratingAvg']) ?? 0;
+
+        final newCount = count + 1;
+        final newAvg = (avg * count + rating) / newCount;
+
         tx.set(techRef, {
           'ratingAvg': double.parse(newAvg.toStringAsFixed(2)),
           'reviewsCount': newCount,
         }, SetOptions(merge: true));
-      });
-    } on FirebaseException {}
+      }
+    });
   }
+  //////////////////////////////////////////////
 
   Future<void> acceptJob(String jobId) =>
       updateStatus(jobId, JobStatus.accepted);

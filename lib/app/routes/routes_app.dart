@@ -131,8 +131,17 @@ abstract class RoutesApp {
         );
 
       case RouteScreenName.customerServiceDetails:
+        final job = settings.arguments;
+
+        if (job is JobModel) {
+          return MaterialPageRoute(
+            builder: (context) => CustomerServiceDetailsScreen(job: job),
+            settings: settings,
+          );
+        }
+
         return MaterialPageRoute(
-          builder: (context) => const CustomerServiceDetailsScreen(),
+          builder: (context) => const SplashScreen(),
           settings: settings,
         );
 
@@ -142,11 +151,11 @@ abstract class RoutesApp {
           settings: settings,
         );
 
-      case RouteScreenName.ratingAndReview:
-        return MaterialPageRoute(
-          builder: (context) => const RatingReviewScreen(),
-          settings: settings,
-        );
+      // case RouteScreenName.ratingAndReview:
+      //   return MaterialPageRoute(
+      //     builder: (context) => const RatingReviewScreen(),
+      //     settings: settings,
+      //   );
       case RouteScreenName.technicianHome:
         return MaterialPageRoute(
           builder: (context) => const TechnicianHome(),

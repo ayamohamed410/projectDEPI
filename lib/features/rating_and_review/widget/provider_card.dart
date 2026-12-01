@@ -1,11 +1,65 @@
 import 'package:final_depi/core/theme/app_colors.dart';
+import 'package:final_depi/features/customer_request_status/data/technician_status_repository.dart';
+import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:flutter/material.dart';
 
 class ProviderCard extends StatelessWidget {
-  const ProviderCard({super.key});
+  final JobModel job;
+
+  const ProviderCard({super.key, required this.job});
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'Date unavailable';
+
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    return '${months[date.month - 1]} ${date.day}';
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (job.technicianId.isEmpty) {
+      return _buildCard(
+        technicianName: 'No technician assigned',
+        specialization: 'Specialization unavailable',
+      );
+    }
+
+    return FutureBuilder<TechnicianStatusInfo?>(
+      future: TechnicianStatusRepository().fetchTechnicianById(
+        job.technicianId,
+      ),
+      builder: (context, snapshot) {
+        final technician = snapshot.data;
+
+        return _buildCard(
+          technicianName: snapshot.connectionState == ConnectionState.waiting
+              ? 'Loading technician...'
+              : technician?.name ?? 'Technician unavailable',
+          specialization:
+              technician?.specialization ?? 'Specialization unavailable',
+        );
+      },
+    );
+  }
+
+  Widget _buildCard({
+    required String technicianName,
+    required String specialization,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -19,10 +73,10 @@ class ProviderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'REF: #7H-9482',
-                  style: TextStyle(
+                  'REF: ${job.requestNumber.isNotEmpty ? job.requestNumber : job.id}',
+                  style: const TextStyle(
                     color: ColorsApp.greyColor,
                     fontSize: 12,
                     letterSpacing: 0.5,
@@ -35,17 +89,19 @@ class ProviderCard extends StatelessWidget {
                   color: ColorsApp.blueColor,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.check_circle_outline,
                       color: ColorsApp.primaryColor,
                       size: 14,
                     ),
-                    SizedBox(width: 4),
+                    const SizedBox(width: 4),
                     Text(
-                      'Completed Oct 24',
-                      style: TextStyle(
+                      job.isCompleted
+                          ? 'Completed ${_formatDate(job.closedAt)}'
+                          : 'Service ${job.status}',
+                      style: const TextStyle(
                         color: ColorsApp.primaryColor,
                         fontSize: 11,
                       ),
@@ -56,60 +112,33 @@ class ProviderCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          const Row(
+          Row(
             children: [
-              CircleAvatar(
+              const CircleAvatar(
                 radius: 28,
                 backgroundColor: ColorsApp.blueColor,
                 child: Icon(Icons.person, size: 34, color: ColorsApp.greyColor),
               ),
-              SizedBox(width: 14),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Mahmoud El-Sayed',
-                      style: TextStyle(
+                      technicianName,
+                      style: const TextStyle(
                         color: ColorsApp.primaryColor,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Master Plumber • Elite Concierge',
-                      style: TextStyle(
+                      specialization,
+                      style: const TextStyle(
                         color: ColorsApp.greyColor,
                         fontSize: 12,
                       ),
-                    ),
-                    SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.star,
-                          color: ColorsApp.primaryColor,
-                          size: 16,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          '4.98',
-                          style: TextStyle(
-                            color: ColorsApp.primaryColor,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          '(142 verified jobs)',
-                          style: TextStyle(
-                            color: ColorsApp.greyColor,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),

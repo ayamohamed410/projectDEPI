@@ -47,7 +47,8 @@ class BookingSummaryCard extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => CustomerServiceDetailsScreen(),
+                      builder: (context) =>
+                          CustomerServiceDetailsScreen(job: job),
                     ),
                   );
                 },
