@@ -1,11 +1,14 @@
 import 'package:final_depi/core/theme/app_colors.dart';
+import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:flutter/material.dart';
 
 import '../common/section_card.dart';
 import '../common/section_heading.dart';
 
 class JobVisualEvidenceSection extends StatelessWidget {
-  const JobVisualEvidenceSection({super.key});
+  final JobModel job;
+
+  const JobVisualEvidenceSection({super.key, required this.job});
 
   @override
   Widget build(BuildContext context) {
@@ -21,11 +24,21 @@ class JobVisualEvidenceSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Row(
+          Row(
             children: [
-              Expanded(child: EvidencePlaceholder(label: 'Before')),
-              SizedBox(width: 8),
-              Expanded(child: EvidencePlaceholder(label: 'After')),
+              Expanded(
+                child: EvidencePlaceholder(
+                  label: 'Before',
+                  imageUrl: job.beforePhotoUrl,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: EvidencePlaceholder(
+                  label: 'After',
+                  imageUrl: job.afterPhotoUrl,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 7),
@@ -53,31 +66,50 @@ class JobVisualEvidenceSection extends StatelessWidget {
 }
 
 class EvidencePlaceholder extends StatelessWidget {
-  const EvidencePlaceholder({super.key, required this.label});
-
   final String label;
+  final String? imageUrl;
+
+  const EvidencePlaceholder({super.key, required this.label, this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
     final isAfter = label == 'After';
+    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
 
     return AspectRatio(
       aspectRatio: 1.35,
       child: Container(
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: ColorsApp.background,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: ColorsApp.borderColor),
         ),
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            const Center(
-              child: Icon(
-                Icons.add_photo_alternate_outlined,
-                size: 27,
-                color: ColorsApp.greyColor,
+            if (hasImage)
+              Image.network(
+                imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      size: 27,
+                      color: ColorsApp.greyColor,
+                    ),
+                  );
+                },
+              )
+            else
+              const Center(
+                child: Icon(
+                  Icons.add_photo_alternate_outlined,
+                  size: 27,
+                  color: ColorsApp.greyColor,
+                ),
               ),
-            ),
             Positioned(
               top: 6,
               left: 6,

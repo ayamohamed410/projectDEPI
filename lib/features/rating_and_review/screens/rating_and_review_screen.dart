@@ -1,5 +1,6 @@
 import 'package:final_depi/core/constants/review_constants.dart';
 import 'package:final_depi/core/theme/app_colors.dart';
+import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:final_depi/features/rating_and_review/widget/app_header.dart';
 import 'package:final_depi/features/rating_and_review/widget/feedback_section.dart';
 import 'package:final_depi/features/rating_and_review/widget/highlights_section.dart';
@@ -10,15 +11,21 @@ import 'package:final_depi/features/rating_and_review/widget/submit_review_butto
 import 'package:final_depi/features/rating_and_review/widget/trust_note.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:final_depi/features/jobs/jobs_repository.dart';
 
 class RatingReviewScreen extends StatefulWidget {
-  const RatingReviewScreen({super.key});
+  const RatingReviewScreen({super.key, required this.job});
+  final JobModel job;
 
   @override
   State<RatingReviewScreen> createState() => _RatingReviewScreenState();
 }
 
 class _RatingReviewScreenState extends State<RatingReviewScreen> {
+  final JobsRepository _repository = JobsRepository();
+
+  bool _isSubmitting = false;
+
   final TextEditingController _feedbackController = TextEditingController();
 
   final ImagePicker _imagePicker = ImagePicker();
@@ -116,20 +123,34 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
   }
 
   // message appears when click on submitReview button
-  void _submitReview() {
-    _showMessage('Review ready to submit.');
-  }
+  Future<void> _submitReview() async {
+    if (_isSubmitting) return;
 
-  /*
-  void _submitReview() {
-  if (_rating == 0) {
-    _showMessage('Please select a rating');
-    return;
-  }
+    setState(() => _isSubmitting = true);
 
-  _showMessage('Review submitted successfully');
-}
-  */
+    try {
+      await _repository.submitRating(
+        widget.job.id,
+        _rating.toDouble(),
+        _feedbackController.text,
+      );
+
+      if (!mounted) return;
+
+      _showMessage('Review submitted successfully.');
+      Navigator.maybePop(context);
+    } on StateError {
+      if (!mounted) return;
+      _showMessage('You have already rated this service.');
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage('Could not submit review. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(
@@ -144,14 +165,18 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            AppHeader(onBack: () {}),
+            AppHeader(
+              onBack: () {
+                Navigator.maybePop(context);
+              },
+            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const ProviderCard(),
+                    ProviderCard(job: widget.job),
                     const SizedBox(height: 24),
 
                     RatingCard(
@@ -190,13 +215,19 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                     const TrustNote(),
                     const SizedBox(height: 24),
 
-                    SubmitReviewButton(onPressed: _submitReview),
+                    SubmitReviewButton(
+                      onPressed: _isSubmitting ? null : _submitReview,
+                    ),
 
                     const SizedBox(height: 12),
 
                     Center(
                       child: TextButton(
-                        onPressed: () {},
+                        onPressed: _isSubmitting
+                            ? null
+                            : () {
+                                Navigator.maybePop(context);
+                              },
                         child: const Text(
                           'Skip for Now',
                           style: TextStyle(color: ColorsApp.primaryColor),

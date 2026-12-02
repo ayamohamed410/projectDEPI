@@ -1,24 +1,65 @@
 import 'package:final_depi/core/theme/app_colors.dart';
+import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:flutter/material.dart';
 
 import '../common/section_card.dart';
 import '../common/section_heading.dart';
 
 class ServiceTimelineSection extends StatelessWidget {
-  const ServiceTimelineSection({super.key});
+  final JobModel job;
+
+  const ServiceTimelineSection({super.key, required this.job});
+
+  String _getStatusTitle(String status) {
+    switch (status) {
+      case JobStatus.pending:
+        return 'Request Submitted';
+      case JobStatus.accepted:
+        return 'Technician Accepted';
+      case JobStatus.onWay:
+        return 'Technician on the Way';
+      case JobStatus.arrived:
+        return 'Technician Arrived';
+      case JobStatus.inProgress:
+        return 'Work Started';
+      case JobStatus.completed:
+        return 'Completed';
+      case JobStatus.cancelled:
+        return 'Request Cancelled';
+      case JobStatus.disputed:
+        return 'Request Disputed';
+      default:
+        return status;
+    }
+  }
+
+  String _formatTime(DateTime? date) {
+    if (date == null) return 'Time unavailable';
+
+    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+
+    return '$hour:$minute $period';
+  }
 
   @override
   Widget build(BuildContext context) {
-    const events = [
-      TimelineEvent(title: 'Dispatched', time: '10:32 AM'),
-      TimelineEvent(title: 'Arrived on Premise', time: '10:48 AM'),
-      TimelineEvent(title: 'Work Started', time: '10:52 AM'),
-      TimelineEvent(
-        title: 'Completed & Signed',
-        time: '11:25 AM',
-        isCompleted: true,
-      ),
-    ];
+    final events = job.statusHistory.isNotEmpty
+        ? job.statusHistory
+              .map(
+                (event) => TimelineEvent(
+                  title: _getStatusTitle(event.status),
+                  time: _formatTime(event.at),
+                ),
+              )
+              .toList()
+        : [
+            TimelineEvent(
+              title: _getStatusTitle(job.status),
+              time: _formatTime(job.createdAt),
+            ),
+          ];
 
     return SectionCard(
       child: Column(
@@ -26,10 +67,6 @@ class ServiceTimelineSection extends StatelessWidget {
           const SectionHeading(
             icon: Icons.access_time,
             title: 'Service Timeline',
-            trailing: Text(
-              '33 mins labor',
-              style: TextStyle(fontSize: 9, color: ColorsApp.primaryColor),
-            ),
           ),
           const SizedBox(height: 12),
           ...List.generate(events.length, (index) {
@@ -45,15 +82,10 @@ class ServiceTimelineSection extends StatelessWidget {
 }
 
 class TimelineEvent {
-  const TimelineEvent({
-    required this.title,
-    required this.time,
-    this.isCompleted = false,
-  });
+  const TimelineEvent({required this.title, required this.time});
 
   final String title;
   final String time;
-  final bool isCompleted;
 }
 
 class TimelineItem extends StatelessWidget {
@@ -82,28 +114,20 @@ class TimelineItem extends StatelessWidget {
                 Container(
                   width: 15,
                   height: 15,
-                  decoration: BoxDecoration(
-                    color: event.isCompleted
-                        ? ColorsApp.accentBlue
-                        : const Color(0xFFD9E6FF),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFD9E6FF),
                     shape: BoxShape.circle,
                   ),
-                  child: event.isCompleted
-                      ? const Icon(
-                          Icons.check,
-                          size: 11,
-                          color: ColorsApp.whiteColor,
-                        )
-                      : Center(
-                          child: Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: ColorsApp.accentBlue,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
+                  child: Center(
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: ColorsApp.accentBlue,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -115,9 +139,7 @@ class TimelineItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 color: ColorsApp.primaryColor,
-                fontWeight: event.isCompleted
-                    ? FontWeight.w700
-                    : FontWeight.w400,
+                fontWeight: isLast ? FontWeight.w700 : FontWeight.w400,
               ),
             ),
           ),
@@ -125,9 +147,7 @@ class TimelineItem extends StatelessWidget {
             event.time,
             style: TextStyle(
               fontSize: 9,
-              color: event.isCompleted
-                  ? ColorsApp.accentBlue
-                  : ColorsApp.primaryColor,
+              color: isLast ? ColorsApp.accentBlue : ColorsApp.primaryColor,
             ),
           ),
         ],

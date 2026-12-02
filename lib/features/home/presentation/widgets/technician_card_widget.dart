@@ -1,5 +1,4 @@
 import 'package:final_depi/core/theme/app_colors.dart';
-import 'package:final_depi/features/test_navigator.dart';
 import 'package:flutter/material.dart';
 
 class TechnicianCardWidget extends StatelessWidget {
@@ -136,7 +135,11 @@ class TechnicianCardWidget extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.star, color: rating == '—' ? Colors.grey : Colors.amber, size: 14),
+                        Icon(
+                          Icons.star,
+                          color: rating == '—' ? Colors.grey : Colors.amber,
+                          size: 14,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           rating,
@@ -146,7 +149,9 @@ class TechnicianCardWidget extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          reviewsCount == '—' ? ' (No ratings yet)' : ' ($reviewsCount)',
+                          reviewsCount == '—'
+                              ? ' (No ratings yet)'
+                              : ' ($reviewsCount)',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.grey,
@@ -162,7 +167,9 @@ class TechnicianCardWidget extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          distance == 'Not provided' ? 'Location unavailable' : '$distance ($eta)',
+                          distance == 'Not provided'
+                              ? 'Location unavailable'
+                              : '$distance ($eta)',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Color(0xFF1D4ED8),
