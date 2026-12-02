@@ -1,5 +1,9 @@
 import 'package:final_depi/features/technician_home/technician_home.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+
+
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/assets_app.dart';
 import '../../../../../core/extensions/validate.dart';
@@ -8,6 +12,7 @@ import '../../../../../core/services/custom_text_field.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../home/presentation/screens/customer_home_screen.dart';
 
+import '../../../../home/presentation/screens/customer_shell.dart';
 import '../../bloc/auth_bloc.dart';
 import '../../bloc/auth_event.dart';
 import '../forgetPassword/forget_password.dart';
@@ -58,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const CustomerHomeScreen(),
+                  builder: (context) => const CustomerShell(),
                 ),
               );
             } else if (state.user.role == 'technician') {
