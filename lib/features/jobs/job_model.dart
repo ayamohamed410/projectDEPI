@@ -72,6 +72,9 @@ class JobModel {
   final String id;
   final String customerId;
   final String technicianId;
+  final String technicianName;
+  final String technicianSpecialization;
+  final String technicianExperience;
   final String customerName;
   final String customerArea;
   final String customerPhone;
@@ -99,6 +102,9 @@ class JobModel {
     required this.id,
     this.customerId = '',
     this.technicianId = '',
+    this.technicianName = '',
+    this.technicianSpecialization = '',
+    this.technicianExperience = '',
     this.customerName = '',
     this.customerArea = '',
     this.customerPhone = '',
@@ -130,6 +136,9 @@ class JobModel {
       id: id,
       customerId: asString(m['customerId']),
       technicianId: asString(m['technicianId']),
+      technicianName: asString(m['technicianName']),
+      technicianSpecialization: asString(m['technicianSpecialization']),
+      technicianExperience: asString(m['technicianExperience']),
       customerName: asString(m['customerName']),
       customerArea: asString(m['customerArea']),
       customerPhone: asString(m['customerPhone']),

@@ -1,13 +1,26 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:final_depi/features/jobs/jobs_repository.dart';
+import 'package:final_depi/features/customer_request_status/bloc/request_status_bloc.dart';
+import 'package:final_depi/features/customer_request_status/bloc/request_status_event.dart';
+import 'package:final_depi/features/customer_request_status/screens/request_status_screen.dart';
 import '../../data/technicians_repository.dart';
 import '../../logic/technicians_bloc.dart';
 import '../widgets/technician_card_widget.dart';
 
 class TechniciansListScreen extends StatelessWidget {
-  const TechniciansListScreen({super.key, this.category = 'Plumbing'});
+  const TechniciansListScreen({
+    super.key,
+    this.category = 'Plumbing',
+    this.diagnosisTitle,
+    this.problemDescription = '',
+    this.serviceLocation = '',
+  });
   final String category;
+  final String? diagnosisTitle;
+  final String problemDescription;
+  final String serviceLocation;
 
   @override
   Widget build(BuildContext context) {
@@ -15,14 +28,27 @@ class TechniciansListScreen extends StatelessWidget {
       create: (_) => TechniciansBloc(
         FirestoreTechniciansRepository(FirebaseFirestore.instance),
       )..add(LoadTechnicians(category)),
-      child: _TechniciansContent(category: category),
+      child: _TechniciansContent(
+        category: category,
+        diagnosisTitle: diagnosisTitle,
+        problemDescription: problemDescription,
+        serviceLocation: serviceLocation,
+      ),
     );
   }
 }
 
 class _TechniciansContent extends StatelessWidget {
-  const _TechniciansContent({required this.category});
+  const _TechniciansContent({
+    required this.category,
+    required this.diagnosisTitle,
+    required this.problemDescription,
+    required this.serviceLocation,
+  });
   final String category;
+  final String? diagnosisTitle;
+  final String problemDescription;
+  final String serviceLocation;
   static const navy = Color(0xFF0F172A);
 
   @override
@@ -112,19 +138,7 @@ class _TechniciansContent extends StatelessWidget {
                       statusText: 'Availability unknown',
                       statusColor: const Color(0xFF64748B),
                       isElite: false,
-                      onViewProfile: () => showDialog<void>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          title: Text(tech.name),
-                          content: Text('Specialty: ${tech.specialization}\n'
-                              'Experience: ${tech.experience.isEmpty ? 'Not provided' : tech.experience}\n\n'
-                              'Booking and availability are not connected yet.'),
-                          actions: [TextButton(
-                            onPressed: () => Navigator.pop(dialogContext),
-                            child: const Text('Close'),
-                          )],
-                        ),
-                      ),
+                      onViewProfile: () => _confirmAndBook(context, tech),
                     )),
                   ]);
                 }
@@ -135,6 +149,115 @@ class _TechniciansContent extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// A request is created only after the customer confirms a technician.
+  /// Navigate only after Firestore confirms the write.
+  Future<void> _confirmAndBook(BuildContext context, TechnicianInfo tech) async {
+    bool submitting = false;
+    String? bookingError;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text('Book ${tech.name}?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Specialty: ${tech.specialization}\n'
+                'Experience: ${tech.experience.isEmpty ? 'Not provided' : tech.experience}\n'
+                'Service address: ${serviceLocation.trim().isEmpty ? 'Not provided' : serviceLocation.trim()}\n\n'
+                'Send a maintenance request to this technician? '
+                'Availability and price will be confirmed by the technician.',
+              ),
+              if (bookingError != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  bookingError!,
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: submitting ? null : () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: submitting ? null : () async {
+                setDialogState(() {
+                  submitting = true;
+                  bookingError = null;
+                });
+                try {
+                  final jobs = JobsRepository();
+                  final jobId = await jobs.createBooking(
+                    technicianId: tech.id,
+                    technicianName: tech.name,
+                    technicianSpecialization: tech.specialization,
+                    technicianExperience: tech.experience,
+                    customerArea: serviceLocation.trim(),
+                    diagnosisTitle: diagnosisTitle?.trim().isNotEmpty == true
+                        ? diagnosisTitle!.trim()
+                        : '$category service request',
+                    problemDescription: problemDescription,
+                  );
+                  if (!dialogContext.mounted) return;
+                  Navigator.of(dialogContext).pop();
+                  if (!context.mounted) return;
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BlocProvider<RequestStatusBloc>(
+                        create: (_) => RequestStatusBloc(jobs)
+                          ..add(LoadRequestById(jobId)),
+                        child: const RequestStatusScreen(),
+                      ),
+                    ),
+                  );
+                } catch (error) {
+                  if (!dialogContext.mounted) return;
+                  setDialogState(() {
+                    submitting = false;
+                    bookingError = _bookingErrorMessage(error);
+                  });
+                }
+              },
+              child: submitting
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Confirm Booking'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _bookingErrorMessage(Object error) {
+    if (error is FirebaseException) {
+      switch (error.code) {
+        case 'permission-denied':
+          return 'Booking was not saved. Please check the Firestore jobs rules '
+              'and make sure you are signed in as a customer.';
+        case 'unavailable':
+          return 'The service is temporarily unavailable. Check your internet '
+              'connection and try again.';
+        case 'unauthenticated':
+          return 'Please sign in before creating a booking.';
+      }
+      return 'Could not create booking (${error.code}). Please try again.';
+    }
+    if (error is StateError) {
+      return 'Please sign in before creating a booking.';
+    }
+    return 'Could not create the booking. Please try again.';
   }
 
   Widget _message(BuildContext context, IconData icon, String text,

@@ -81,7 +81,10 @@ Use integer 0 for costs or durations when there is not enough reliable informati
 Category: ${jsonEncode(category)}
 Short problem summary: ${jsonEncode(summary)}
 Detailed problem: ${jsonEncode(description)}
-Location: ${jsonEncode(location)}
+Service address (customer supplied): ${jsonEncode(location)}
+Use the service address only when geographically relevant, and do not invent nearby availability,
+travel fees, or location-specific prices. The address is booking metadata; it does not change
+what physical malfunction the symptoms and photos suggest.
 ''';
 
     try {
@@ -164,6 +167,7 @@ Location: ${jsonEncode(location)}
         severity: str('severity', 'Needs inspection'),
         precaution: str('precaution', 'Avoid hazardous DIY repairs.'),
         category: category,
+        serviceLocation: location.trim(),
         parts: rawParts is List
             ? rawParts.whereType<String>().take(8).toList()
             : const <String>[],

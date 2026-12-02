@@ -22,18 +22,22 @@ class TechnicianCardStatus extends StatelessWidget {
       child: FutureBuilder<TechnicianStatusInfo?>(
         future: _repository.fetchTechnicianById(job.technicianId),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          // Booking snapshots are reliable for newly created requests even if
+          // a technician's public profile is changed or temporarily unreadable.
+          final storedName = job.technicianName.trim();
+          final storedSpecialization = job.technicianSpecialization.trim();
+          final storedExperience = job.technicianExperience.trim();
+          final profile = snapshot.hasData ? snapshot.data : null;
+          final name = storedName.isNotEmpty ? storedName : (profile?.name ?? '').trim();
+          final specialization = storedSpecialization.isNotEmpty
+              ? storedSpecialization : (profile?.specialization ?? '').trim();
+          final experience = storedExperience.isNotEmpty
+              ? storedExperience : (profile?.experience ?? '').trim();
+          if (name.isEmpty && snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          if (snapshot.hasError) {
-            return const Text('Could not load technician information');
-          }
-
-          final technician = snapshot.data;
-
-          if (technician == null) {
-            return const Text('Technician information not available');
+          if (name.isEmpty) {
+            return const Text('Technician information not available for this request');
           }
 
           return Column(
@@ -55,7 +59,7 @@ class TechnicianCardStatus extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          technician.name,
+                          name,
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -64,7 +68,8 @@ class TechnicianCardStatus extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${technician.specialization} • ${technician.experience} experience',
+                          '${specialization.isEmpty ? 'Specialization not provided' : specialization}'
+                          '${experience.isEmpty ? '' : ' • $experience experience'}',
                           style: const TextStyle(
                             fontSize: 10,
                             color: ColorsApp.greyColor,

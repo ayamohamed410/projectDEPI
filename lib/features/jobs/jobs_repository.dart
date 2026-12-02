@@ -83,6 +83,9 @@ class JobsRepository {
 
   Future<String> createBooking({
     required String technicianId,
+    String technicianName = '',
+    String technicianSpecialization = '',
+    String technicianExperience = '',
     required String diagnosisTitle,
     String problemDescription = '',
     String customerArea = '',
@@ -94,6 +97,9 @@ class JobsRepository {
     await ref.set({
       'customerId': uid,
       'technicianId': technicianId,
+      'technicianName': technicianName,
+      'technicianSpecialization': technicianSpecialization,
+      'technicianExperience': technicianExperience,
       'customerName': asString(userSnap.data()?['name']),
       'customerPhone': asString(userSnap.data()?['phone']),
       'customerArea': customerArea,

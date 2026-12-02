@@ -29,9 +29,12 @@ class TechnicianStatusRepository {
   TechnicianStatusRepository({FirebaseFirestore? firestore})
     : _firestore = firestore ?? FirebaseFirestore.instance;
 
+  /// Read the same public profile collection shown on the booking screen.
+  /// Customer accounts cannot normally read another user's private users/{uid}.
   Future<TechnicianStatusInfo?> fetchTechnicianById(String technicianId) async {
+    if (technicianId.trim().isEmpty) return null;
     final document = await _firestore
-        .collection('users')
+        .collection('technician_public_profiles')
         .doc(technicianId)
         .get();
 
@@ -39,7 +42,7 @@ class TechnicianStatusRepository {
 
     final data = document.data();
 
-    if (data == null || data['role'] != 'technician') {
+    if (data == null) {
       return null;
     }
 

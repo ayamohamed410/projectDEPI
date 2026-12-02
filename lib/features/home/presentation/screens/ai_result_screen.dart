@@ -122,6 +122,21 @@ class AiResultScreen extends StatelessWidget {
                   ),
                 ],
               ]),
+              if (report.serviceLocation.trim().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _surface(children: [
+                  const Row(children: [
+                    Icon(Icons.location_on_outlined, size: 18, color: _blue),
+                    SizedBox(width: 8),
+                    Text('Service Location', style: TextStyle(fontWeight: FontWeight.w800, color: _navy)),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(report.serviceLocation, style: const TextStyle(color: _muted, fontSize: 13)),
+                  const SizedBox(height: 4),
+                  const Text('This address will be sent with your booking.',
+                      style: TextStyle(color: _muted, fontSize: 11)),
+                ]),
+              ],
               const SizedBox(height: 12),
               _surface(children: [
                 const Row(children: [
@@ -144,7 +159,12 @@ class AiResultScreen extends StatelessWidget {
                 style: ElevatedButton.styleFrom(backgroundColor: _navy, foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => TechniciansListScreen(category: report.category),
+                  builder: (_) => TechniciansListScreen(
+                    category: report.category,
+                    diagnosisTitle: report.title,
+                    problemDescription: report.summary,
+                    serviceLocation: report.serviceLocation,
+                  ),
                 )),
                 icon: const Icon(Icons.search, size: 18),
                 label: const Text('Find Available Technicians', style: TextStyle(fontWeight: FontWeight.w700)),

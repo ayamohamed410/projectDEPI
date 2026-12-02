@@ -4,12 +4,13 @@ import '../data/ai_analysis_repository.dart';
 class AiReport {
   final String title, summary, specialty, severity, precaution;
   final String category;
+  final String serviceLocation;
   final int costMin, costMax, minutesMin, minutesMax;
   final List<String> parts;
   final bool isDemo;
   const AiReport({required this.title, required this.summary,
     required this.specialty, required this.severity, required this.precaution,
-    required this.category, required this.costMin, required this.costMax,
+    required this.category, this.serviceLocation = '', required this.costMin, required this.costMax,
     required this.minutesMin, required this.minutesMax, required this.parts,
     this.isDemo = true});
 }

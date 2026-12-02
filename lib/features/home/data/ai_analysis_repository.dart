@@ -28,6 +28,7 @@ class DemoAiAnalysisRepository implements AiAnalysisRepository {
       severity: 'Needs inspection',
       precaution: plumbing ? 'If safe, shut off the local water supply and keep electrical devices away from water.' : 'Avoid attempting hazardous repairs yourself. Contact a qualified technician.',
       category: category,
+      serviceLocation: location.trim(),
       costMin: 0, costMax: 0, minutesMin: 0, minutesMax: 0,
       parts: const ['To be confirmed by technician'],
     );

@@ -64,7 +64,7 @@ class RequestInfoCard extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  '#$requestNumber',
+                  requestNumber.startsWith('#') ? requestNumber : '#$requestNumber',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
