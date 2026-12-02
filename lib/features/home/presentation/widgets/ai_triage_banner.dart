@@ -88,27 +88,7 @@ class AiSmartTriageBanner extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.camera_alt_outlined,
-                    color: Colors.white,
-                  ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const DescribeProblemScreen(),
-                      ),
-                    );
-                  },
-                ),
-              ),
+
             ],
           ),
         ],

@@ -47,10 +47,7 @@ class _CustomerHomeView extends StatelessWidget {
               const SizedBox(height: 16),
               // Do not show a fake active order. Add a real orders BLoC later.
               const SizedBox(height: 24),
-              const _SectionHeader(
-                title: 'Book a Service Manually',
-                actionText: 'View All >',
-              ),
+              const _SectionHeader(title: 'Book a Service Manually'),
               const SizedBox(height: 12),
               BlocBuilder<CustomerHomeBloc, CustomerHomeState>(
                 builder: (context, state) => CoreServicesGrid(
@@ -152,75 +149,40 @@ class _SearchBarAndFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: TextField(
-              onChanged: (value) => context.read<CustomerHomeBloc>().add(SearchHomeServices(value)),
-              decoration: const InputDecoration(
-                hintText: 'Search plumber, AC repair, electrici...',
-                hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
-                prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 14),
-              ),
-            ),
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: TextField(
+        onChanged: (value) =>
+            context.read<CustomerHomeBloc>().add(SearchHomeServices(value)),
+        decoration: const InputDecoration(
+          hintText: 'Search plumber, AC repair, electrici...',
+          hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
+          prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20),
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.symmetric(vertical: 14),
         ),
-        const SizedBox(width: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8EAF6),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.tune, color: Color(0xFF1D4ED8)),
-            onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Advanced filters are not available yet.')),
-            );
-          },
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
 class _SectionHeader extends StatelessWidget {
   final String title;
-  final String actionText;
-
-  const _SectionHeader({required this.title, required this.actionText});
+  const _SectionHeader({required this.title});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        Text(
-          actionText,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: Colors.blue,
-          ),
-        ),
-      ],
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: Colors.black87,
+      ),
     );
   }
 }
