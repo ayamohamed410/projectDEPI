@@ -8,7 +8,11 @@ const Color primaryBlue = Color(0xff17233F);
 const Color lightBackground = Color(0xffF5F7FC);
 
 class IncomingRequestsScreen extends StatelessWidget {
-  const IncomingRequestsScreen({super.key});
+  /// When shown as a tab inside TechnicianShell, this switches back to the
+  /// dashboard tab. When null (opened as a normal route) it pops the route.
+  final VoidCallback? onBack;
+
+  const IncomingRequestsScreen({super.key, this.onBack});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +24,7 @@ class IncomingRequestsScreen extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, size: 18),
           color: primaryBlue,
-          onPressed: () => Navigator.pop(context),
+          onPressed: onBack ?? () => Navigator.pop(context),
         ),
         title: const Text(
           'Incoming Requests',

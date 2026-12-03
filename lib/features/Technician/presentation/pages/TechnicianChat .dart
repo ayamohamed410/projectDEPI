@@ -2,14 +2,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:final_depi/features/Technician/presentation/bloc/chat/chat_bloc.dart';
 import 'package:final_depi/features/Technician/presentation/bloc/chat/chat_event.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
@@ -47,11 +45,9 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
 
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final ImagePicker _picker = ImagePicker();
   final stt.SpeechToText _speech = stt.SpeechToText();
 
   bool _isListening = false;
-  bool _isUploading = false;
 
   @override
   void dispose() {
@@ -79,103 +75,6 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
   }
 
   
-
-  Future<void> _pickChatPhoto(String jobId) async {
-    if (_isUploading) return;
-
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take a photo'),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (source == null) return;
-
-    try {
-      if (!mounted) return;
-      setState(() => _isUploading = true);
-
-      final XFile? file = await _picker.pickImage(
-        source: source,
-        maxWidth: 800,
-        imageQuality: 60,
-      );
-      if (file == null) return;
-
-      final Uint8List bytes = await file.readAsBytes();
-      if (bytes.isEmpty) {
-        throw Exception('Empty image bytes');
-      }
-
-      if (!mounted) return;
-      final String encoded = base64Encode(bytes);
-      context.read<ChatBloc>().add(
-            SendMessageEvent(
-              jobId: jobId,
-              text: '$_imgTag$encoded',
-            ),
-          );
-      _scrollToBottom();
-    } catch (e) {
-      _showSnack('Could not pick the photo: $e', color: Colors.red);
-    } finally {
-      if (mounted) {
-        setState(() => _isUploading = false);
-      }
-    }
-  }
-
-  Future<void> _pickChatFile(String jobId) async {
-    if (_isUploading) return;
-
-    try {
-      if (!mounted) return;
-      setState(() => _isUploading = true);
-
-      final FilePickerResult? result = await FilePicker.platform.pickFiles(
-        withData: true,
-      );
-      if (result == null || result.files.isEmpty) return;
-
-      final PlatformFile pickedFile = result.files.first;
-      final Uint8List? bytes = pickedFile.bytes;
-      if (bytes == null || bytes.isEmpty) {
-        throw Exception('File bytes are unavailable');
-      }
-
-      if (!mounted) return;
-      final String encoded = base64Encode(bytes);
-      final String safeName = pickedFile.name.replaceAll('|', '_');
-
-      context.read<ChatBloc>().add(
-            SendMessageEvent(
-              jobId: jobId,
-              text: '$_fileTag$safeName|$encoded',
-            ),
-          );
-      _scrollToBottom();
-    } catch (e) {
-      _showSnack('Could not pick the file: $e', color: Colors.red);
-    } finally {
-      if (mounted) {
-        setState(() => _isUploading = false);
-      }
-    }
-  }
 
   // =====================voice=====================
 
@@ -552,7 +451,6 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
           ),
           body: Column(
             children: [
-              if (_isUploading) const LinearProgressIndicator(minHeight: 2),
               Expanded(
                 child: SingleChildScrollView(
                   controller: _scrollController,
@@ -908,24 +806,6 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
               buildCustomContainer(
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.camera_alt_outlined,
-                        color: Colors.grey,
-                      ),
-                      onPressed: _isUploading
-                          ? null
-                          : () => _pickChatPhoto(job.id),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.insert_drive_file_outlined,
-                        color: Colors.grey,
-                      ),
-                      onPressed: _isUploading
-                          ? null
-                          : () => _pickChatFile(job.id),
-                    ),
                     Expanded(
                       child: TextField(
                         controller: _messageController,

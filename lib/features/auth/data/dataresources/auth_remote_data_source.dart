@@ -20,7 +20,6 @@ abstract class AuthRemoteDataSource {
     required String password,
     required String specialization,
     required String experience,
-    required double hourlyRate,
   });
   Future<UserModel> signInWithGoogle();
 

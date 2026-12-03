@@ -20,15 +20,7 @@ class Sc22TechnicianProfile extends StatefulWidget {
   State<Sc22TechnicianProfile> createState() => _Sc22TechnicianProfileState();
 }
 
-int selectedindex = 0;
-
 class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
-  @override
-  void initState() {
-    super.initState();
-    selectedindex = 3; // Profile tab
-  }
-
   @override
   Widget build(BuildContext context) {
 
@@ -73,7 +65,6 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
             return _buildBody(context, profile);
           },
         ),
-        bottomNavigationBar: _buildBottomNav(),
       ),
     );
   }
@@ -463,33 +454,4 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
     );
   }
 
-  // ---------------- Bottom Nav ----------------
-  Widget _buildBottomNav() {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.white,
-      selectedItemColor: Colors.blue,
-      unselectedItemColor: AppColors.textSecondary,
-      currentIndex: selectedindex,
-      onTap: (val) {
-        if (val == 3) return; // already on Profile
-        const routes = {
-          0: RouteScreenName.technicianDashboard,
-          1: RouteScreenName.incomingRequests,
-          2: RouteScreenName.jobsHistory,
-        };
-        Navigator.pushReplacementNamed(context, routes[val]!);
-      },
-      items: const [
-        BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_outlined), label: 'Dashboard'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.mark_email_read_outlined), label: 'Requests'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.work_history_outlined), label: 'Jobs'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.badge_outlined), label: 'Profile'),
-      ],
-    );
-  }
 }

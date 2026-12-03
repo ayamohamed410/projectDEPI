@@ -13,7 +13,6 @@ class SignUpTechnicianUseCase {
     required String password,
     required String specialization,
     required String experience,
-    required double hourlyRate,
   }) {
     return repository.signUpTechnician(
       name: name,
@@ -22,7 +21,6 @@ class SignUpTechnicianUseCase {
       password: password,
       specialization: specialization,
       experience: experience,
-      hourlyRate: hourlyRate,
     );
   }
 }

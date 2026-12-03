@@ -31,7 +31,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           email: event.email,
           password: event.password,
         );
-        await Future.delayed(const Duration(milliseconds: 1500));
+
         emit(AuthSuccess(user));
       } catch (e) {
         emit(AuthFailure(e.toString()));
@@ -68,7 +68,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           password: event.password,
           specialization: event.specialization,
           experience: event.experience,
-          hourlyRate: event.hourlyRate,
         );
 
         emit(AuthSuccess(user));

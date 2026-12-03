@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+/*import 'package:flutter/material.dart';
 
 class CustomBottomNavBarTechnician extends StatefulWidget {
   const CustomBottomNavBarTechnician({super.key});
@@ -79,4 +79,82 @@ class NavBarItem {
   final String label;
 
   NavBarItem({required this.icon, required this.label});
+}
+*/
+
+import 'package:final_depi/core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
+
+/// Technician bottom navigation bar.
+/// It holds no state: the parent (TechnicianShell) owns [currentIndex]
+/// and reacts to [onTap] by switching the visible tab.
+class DashboardBottomNav extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const DashboardBottomNav({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  static const List<IconData> icons = [
+    Icons.grid_view_outlined,
+    Icons.mark_email_unread_outlined,
+    Icons.work_outline,
+    Icons.badge_outlined,
+  ];
+
+  static const List<String> labels = ['Dashboard', 'Requests', 'Jobs', 'Profile'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: ColorsApp.whiteColor,
+        boxShadow: [
+          BoxShadow(
+            color: ColorsApp.greyColor.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, -3),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 65,
+          child: Row(
+            children: List.generate(icons.length, (i) {
+              final isSelected = currentIndex == i;
+              final color =
+                  isSelected ? ColorsApp.primaryColor : ColorsApp.greyColor;
+
+              return Expanded(
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icons[i], size: 23, color: color),
+                      const SizedBox(height: 4),
+                      Text(
+                        labels[i],
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: color,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
 }

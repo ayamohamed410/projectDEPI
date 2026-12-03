@@ -8,7 +8,6 @@ static String lockIcon = "assets/images/lock_icon.png";
 static String mailIcon = "assets/images/mail_icon.png";
 static String googleIcon = "assets/images/google_icon.png";
 static String onboardingFive = "assets/images/onboarding_five.jpg";
-static String loadingIcon = "assets/images/logo_loading.png";
 
 
 
