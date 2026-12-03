@@ -5,6 +5,13 @@ import '../models/user_model.dart';
 import 'auth_remote_data_source.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
+import '../models/user_model.dart';
+import 'auth_remote_data_source.dart';
+
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseAuth firebaseAuth;
   final FirebaseFirestore firestore;
@@ -13,6 +20,52 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required this.firebaseAuth,
     required this.firestore,
   });
+
+  // Handle Firebase registration errors
+  Future<UserCredential> _createFirebaseAccount({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      return await firebaseAuth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      String message;
+
+      switch (e.code) {
+        case 'email-already-in-use':
+          message =
+          'This email is already registered. Please use another email or log in.';
+          break;
+
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+
+        case 'weak-password':
+          message =
+          'Your password is too weak. Please choose a stronger password.';
+          break;
+
+        case 'operation-not-allowed':
+          message =
+          'Email and password registration is currently disabled.';
+          break;
+
+        case 'network-request-failed':
+          message =
+          'Network error. Please check your internet connection.';
+          break;
+
+        default:
+          message = 'Something went wrong. Please try again.';
+      }
+
+      throw Exception(message);
+    }
+  }
 
   @override
   Future<UserModel> login({
@@ -46,10 +99,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String phone,
     required String password,
-
   }) async {
-    final credential =
-    await firebaseAuth.createUserWithEmailAndPassword(
+    final credential = await _createFirebaseAccount(
       email: email,
       password: password,
     );
@@ -81,8 +132,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String experience,
     required double hourlyRate,
   }) async {
-    final credential =
-    await firebaseAuth.createUserWithEmailAndPassword(
+    final credential = await _createFirebaseAccount(
       email: email,
       password: password,
     );
@@ -106,6 +156,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     return user;
   }
+
   @override
   Future<UserModel> signInWithGoogle() async {
     final GoogleSignIn googleSignIn = GoogleSignIn.instance;
@@ -152,3 +203,4 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     await firebaseAuth.signOut();
   }
 }
+

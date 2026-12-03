@@ -1,6 +1,8 @@
 import 'package:final_depi/app/routes/route_screen_name.dart';
 import 'package:final_depi/features/onboarding/presentation/widgets/onboarding_widget.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/services/local_storage_key.dart';
+import '../../../../core/services/local_storage_service.dart';
 import '../../data/onboarding_data.dart';
 
 
@@ -38,7 +40,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _finishOnboarding() {
+  Future<void> _finishOnboarding() async {
+    await LocalStorageService.setBool(
+      LocalStorageKeys.isFirstTimeRun,
+      false,
+    );
+
+    if (!mounted) return;
+
     Navigator.of(context).pushReplacementNamed(
       RouteScreenName.selectionScreen,
     );

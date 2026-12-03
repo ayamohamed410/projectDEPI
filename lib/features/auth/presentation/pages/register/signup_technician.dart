@@ -98,22 +98,103 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
+
       listener: (context, state) {
         if (state is AuthSuccess && state.user.role == 'technician') {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: Colors.white,
+                    size: 26,
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Account created successfully!',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              backgroundColor: const Color(0xFF218838),
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 20,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
               builder: (context) => const TechnicianHome(),
             ),
           );
-        } else if (state is AuthFailure) {
+
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const TechnicianHome(),
+          ),
+        );
+      }
+        else if (state is AuthFailure) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+          final message = state.message.replaceFirst(
+            RegExp(r'^(Exception:\s*)+'),
+            '',
+          );
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
+              content: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: Colors.white,
+                    size: 26,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      message,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              backgroundColor: const Color(0xFFB3261E),
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 20,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              duration: const Duration(seconds: 3),
             ),
           );
         }
+
       },
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
