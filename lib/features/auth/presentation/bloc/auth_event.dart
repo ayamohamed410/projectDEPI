@@ -67,11 +67,8 @@ class SignUpTechnicianRequested extends AuthEvent {
     password,
     specialization,
     experience,
-    hourlyRate,
   ];
 }
-
-
 class GoogleLoginRequested extends AuthEvent {
   const GoogleLoginRequested();
 }

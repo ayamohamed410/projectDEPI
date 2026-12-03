@@ -44,7 +44,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String specialization,
     required String experience,
-    required double hourlyRate,
+    required double hourlyRate
   }) {
     return remoteDataSource.signUpTechnician(
       name: name,

@@ -130,7 +130,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String password,
     required String specialization,
     required String experience,
-    required double hourlyRate,
+    required double hourlyRate
   }) async {
     final credential = await _createFirebaseAccount(
       email: email,

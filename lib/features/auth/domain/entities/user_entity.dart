@@ -16,6 +16,6 @@ class UserEntity {
     required this.role,
     this.specialization,
     this.experience,
-    this.hourlyRate,
+    this.hourlyRate
   });
 }

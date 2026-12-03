@@ -1,4 +1,5 @@
 import 'package:final_depi/features/technician_home/technician_home.dart';
+import 'package:final_depi/features/technician_home/technician_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/extensions/validate.dart';
@@ -136,18 +137,13 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
             ),
           );
 
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const TechnicianHome(),
-            ),
-          );
+
 
 
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => const TechnicianHome(),
+            builder: (context) => const TechnicianShell(),
           ),
         );
       }

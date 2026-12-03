@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
+
 
 class CustomButtonWidget extends StatelessWidget {
   final String buttonText;
@@ -36,9 +36,7 @@ class CustomButtonWidget extends StatelessWidget {
           width: size.width,
           height: height,
           decoration: BoxDecoration(
-            color: onPressed == null
-                ? backgroundColor.withOpacity(0.6)
-                : backgroundColor,
+            color: backgroundColor,
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
               color: sideColor,
@@ -71,5 +69,4 @@ class CustomButtonWidget extends StatelessWidget {
     );
   }
 }
-
 
