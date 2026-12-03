@@ -33,7 +33,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../features/Technician/presentation/bloc/incoming_requests/incoming_requests_bloc.dart';
 import '../../features/jobs/jobs_repository.dart';
 import '../../features/jobs/job_model.dart';
-import '../../features/technician_home/technician_home.dart';
+import '../../features/technician_home/technician_shell.dart';
 
 abstract class RoutesApp {
   static Route<dynamic> onGeneratedRoute(RouteSettings settings) {
@@ -158,8 +158,9 @@ abstract class RoutesApp {
       //     settings: settings,
       //   );
       case RouteScreenName.technicianHome:
+      case RouteScreenName.technicianDashboard:
         return MaterialPageRoute(
-          builder: (context) => const TechnicianHome(),
+          builder: (context) => const TechnicianShell(),
           settings: settings,
         );
       case RouteScreenName.incomingRequestsScreen:

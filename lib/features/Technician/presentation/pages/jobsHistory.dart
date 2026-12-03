@@ -12,27 +12,30 @@ import '../../dev/seed_jobs.dart';
 import '../bloc/jobs_history_bloc.dart';
 import '../widgets/JobCard.dart';
 import 'TechnicianChat .dart';
-import '../../../../app/routes/route_screen_name.dart';
-import '../../../home/presentation/screens/incoming_requests_screen.dart';
 
 import '../widgets/container.dart';
 import '../widgets/custom_card_container.dart';
 import '/core/theme/app_styles.dart';
 
 class jobsHistory extends StatelessWidget {
-  const jobsHistory({super.key});
+  /// Opens the Profile tab (provided by TechnicianShell).
+  final VoidCallback? onOpenProfile;
+
+  const jobsHistory({super.key, this.onOpenProfile});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => JobsHistoryBloc(JobsRepository())..add(LoadJobsHistory()),
-      child: const JobsHistoryView(),
+      child: JobsHistoryView(onOpenProfile: onOpenProfile),
     );
   }
 }
 
 class JobsHistoryView extends StatefulWidget {
-  const JobsHistoryView({super.key});
+  final VoidCallback? onOpenProfile;
+
+  const JobsHistoryView({super.key, this.onOpenProfile});
 
   @override
   State<JobsHistoryView> createState() => _JobsHistoryViewState();
@@ -287,7 +290,7 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                   backgroundColor: Colors.black,
                   child: IconButton(
                     icon: const Icon(Icons.person_outline, color: Colors.white, size: 18),
-                    onPressed: () => Navigator.pushReplacementNamed(context, RouteScreenName.technicianProfile),
+                    onPressed: widget.onOpenProfile,
                   ),
                 ),
               ],
@@ -347,7 +350,15 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                             builder: (_) =>
                                 TechnicianActiveJob(jobId: active.first.id),
                           ),
-                        );
+                        ).then((_) {
+                          // The tab stays alive inside the shell, so reload
+                          // the list after the job screen closes.
+                          if (context.mounted) {
+                            context
+                                .read<JobsHistoryBloc>()
+                                .add(LoadJobsHistory());
+                          }
+                        });
                       },
                       child: const Text('Open Active Job'),
                     ),
@@ -529,7 +540,7 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              'All logged records are secured & escrow-cleared',
+                              'All your job records are logged and stored securely',
                               style: AppTextStyles.cardTitle,
                             ),
                           ),
@@ -542,51 +553,6 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
             ),
           );
         },
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: Colors.blue,
-        unselectedItemColor: AppColors.textSecondary,
-        currentIndex: 2,
-        onTap: (val) {
-          if (val == 0) {
-            Navigator.pushReplacementNamed(context, RouteScreenName.technicianDashboard);
-          } else if (val == 1) {
-            try {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const IncomingRequestsScreen()),
-              );
-            } catch (_) {}
-          } else if (val == 2) {
-            // Already here
-          } else if (val == 3) {
-            Navigator.pushReplacementNamed(context, RouteScreenName.technicianProfile);
-          }
-        },
-        items: const [
-
-
-
-          
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_outlined),
-            label: "Dashboard",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.mark_email_read_outlined),
-            label: "Requests",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.work_history_outlined),
-            label: "Jobs",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.badge_outlined),
-            label: "Profile",
-          ),
-        ],
       ),
 
     

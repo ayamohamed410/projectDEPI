@@ -1,11 +1,20 @@
+import 'package:final_depi/app/routes/route_screen_name.dart';
 import 'package:final_depi/core/theme/app_colors.dart';
-import 'package:final_depi/features/home/presentation/screens/incoming_requests_screen.dart';
-import 'package:final_depi/features/home/presentation/widgets/custom_button_nav_technician.dart';
 import 'package:final_depi/features/home/presentation/widgets/technician_card_widget.dart';
 import 'package:flutter/material.dart';
 
 class TechnicianHome extends StatelessWidget {
-  const TechnicianHome({super.key});
+  /// Switch to the Requests tab (provided by TechnicianShell).
+  final VoidCallback onReviewInbox;
+
+  /// Switch to the Profile tab (provided by TechnicianShell).
+  final VoidCallback onOpenProfile;
+
+  const TechnicianHome({
+    super.key,
+    required this.onReviewInbox,
+    required this.onOpenProfile,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +37,7 @@ class TechnicianHome extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: onOpenProfile,
                 icon: Icon(Icons.person_outline, color: Colors.white, size: 22),
               ),
             ],
@@ -291,7 +300,10 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
                           width: double.infinity,
                           height: 46,
                           child: ElevatedButton(
-                            onPressed: () {},
+                            onPressed: () => Navigator.pushNamed(
+                              context,
+                              RouteScreenName.technicianActiveJob,
+                            ),
 
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.black,
@@ -350,7 +362,7 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
                         ),
                       ),
                       IconButton(
-                        onPressed: () {},
+                        onPressed: onReviewInbox,
                         icon: Icon(
                           Icons.arrow_forward_ios_outlined,
                           size: 14,
@@ -434,7 +446,7 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
                           children: [
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: () {},
+                                onPressed: onReviewInbox,
                                 child: const Text(
                                   "Review Inbox",
                                   style: TextStyle(fontSize: 14),
@@ -444,15 +456,7 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const IncomingRequestsScreen(),
-                                    ),
-                                  );
-                                },
+                                onPressed: onReviewInbox,
                                 child: const Text(
                                   "View Details",
                                   style: TextStyle(fontSize: 14),
@@ -471,7 +475,6 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
           ),
         ),
       ),
-      bottomNavigationBar: CustomBottomNavBarTechnician(),
     );
   }
 }

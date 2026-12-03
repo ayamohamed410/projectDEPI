@@ -7,7 +7,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '/core/theme/app_styles.dart';
-import '../../../../app/routes/route_screen_name.dart';
 import '../../../jobs/job_model.dart';
 import '../../../jobs/jobs_repository.dart';
 import '../bloc/active_job/active_job_bloc.dart';
@@ -109,8 +108,8 @@ class _ActiveJobView extends StatelessWidget {
             context.read<ActiveJobBloc>().add(const MessageShown());
           }
           if (state.completed) {
-            Navigator.of(context)
-                .pushReplacementNamed(RouteScreenName.jobsHistory);
+            // Go back to the shell (Jobs tab) so the navbar stays visible.
+            Navigator.of(context).maybePop();
           }
         },
         builder: (context, state) {
