@@ -47,6 +47,7 @@ class SignUpTechnicianRequested extends AuthEvent {
   final String password;
   final String specialization;
   final String experience;
+  final double hourlyRate;
 
   const SignUpTechnicianRequested({
     required this.name,
@@ -55,6 +56,7 @@ class SignUpTechnicianRequested extends AuthEvent {
     required this.password,
     required this.specialization,
     required this.experience,
+    required this.hourlyRate,
   });
 
   @override
@@ -65,8 +67,11 @@ class SignUpTechnicianRequested extends AuthEvent {
     password,
     specialization,
     experience,
+    hourlyRate,
   ];
 }
+
+
 class GoogleLoginRequested extends AuthEvent {
   const GoogleLoginRequested();
 }

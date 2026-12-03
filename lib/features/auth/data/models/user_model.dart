@@ -9,6 +9,7 @@ class UserModel extends UserEntity {
     required super.role,
     super.specialization,
     super.experience,
+    super.hourlyRate,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +21,7 @@ class UserModel extends UserEntity {
       role: json['role'] ?? '',
       specialization: json['specialization'],
       experience: json['experience'] as String?,
+      hourlyRate: (json['hourlyRate'] as num?)?.toDouble(),
     );
   }
 
@@ -32,6 +34,7 @@ class UserModel extends UserEntity {
       'role': role,
       'specialization': specialization,
       'experience': experience,
+      'hourlyRate': hourlyRate,
     };
   }
 }

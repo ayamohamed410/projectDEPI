@@ -44,6 +44,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String specialization,
     required String experience,
+    required double hourlyRate,
   }) {
     return remoteDataSource.signUpTechnician(
       name: name,
@@ -52,6 +53,7 @@ class AuthRepositoryImpl implements AuthRepository {
       password: password,
       specialization: specialization,
       experience: experience,
+      hourlyRate: hourlyRate,
     );
   }
   Future<UserEntity> signInWithGoogle() {

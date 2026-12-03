@@ -46,6 +46,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String phone,
     required String password,
+
   }) async {
     final credential =
     await firebaseAuth.createUserWithEmailAndPassword(
@@ -78,6 +79,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String password,
     required String specialization,
     required String experience,
+    required double hourlyRate,
   }) async {
     final credential =
     await firebaseAuth.createUserWithEmailAndPassword(
@@ -95,6 +97,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       role: 'technician',
       specialization: specialization,
       experience: experience,
+      hourlyRate: hourlyRate,
     );
 
     await firestore.collection('users').doc(uid).set(

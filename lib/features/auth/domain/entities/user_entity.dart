@@ -6,6 +6,7 @@ class UserEntity {
   final String role;
   final String? specialization;
   final String? experience;
+  final double? hourlyRate;
 
   const UserEntity({
     required this.id,
@@ -15,5 +16,6 @@ class UserEntity {
     required this.role,
     this.specialization,
     this.experience,
+    this.hourlyRate,
   });
 }

@@ -20,6 +20,7 @@ abstract class AuthRepository {
     required String password,
     required String specialization,
     required String experience,
+    required double hourlyRate,
   });
   Future<UserEntity> signInWithGoogle();
   Future<void> logout();
