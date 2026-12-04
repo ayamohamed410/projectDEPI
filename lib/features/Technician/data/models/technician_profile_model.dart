@@ -10,9 +10,7 @@ class TechnicianProfileModel extends TechnicianProfileEntity {
     required super.experience,
     required super.completedJobs,
     required super.punctuality,
-    required super.about,
     required super.specialties,
-    required super.coverageAreas,
     required super.workingDays,
     required super.workingHours,
     required super.emergencyAvailable,
@@ -45,13 +43,9 @@ class TechnicianProfileModel extends TechnicianProfileEntity {
           0,
 
       punctuality: (json['punctuality'] as num?)?.toDouble() ?? 0.0,
-      about: json['about'] ?? 'No description added yet.',
       specialties: json['specialties'] != null
           ? List<String>.from(json['specialties'])
           : [if (specialization != null) specialization],
-      coverageAreas: json['coverageAreas'] != null
-          ? List<String>.from(json['coverageAreas'])
-          : <String>[],
       workingDays: json['workingDays'] ?? 'Monday – Saturday',
       workingHours: json['workingHours'] ?? '8:00 AM – 9:00 PM',
       emergencyAvailable: json['emergencyAvailable'] ?? false,
