@@ -34,14 +34,6 @@ class AdvanceStatus extends ActiveJobEvent {
   const AdvanceStatus();
 }
 
-class AddPartRequested extends ActiveJobEvent {
-  final JobPart part;
-  const AddPartRequested(this.part);
-
-  @override
-  List<Object?> get props => [part];
-}
-
 class PhotoPicked extends ActiveJobEvent {
   final bool isBefore;
   final Uint8List bytes;

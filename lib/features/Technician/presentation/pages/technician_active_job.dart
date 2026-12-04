@@ -16,9 +16,6 @@ import '../widgets/custom_card_container.dart';
 import '../widgets/timelinestep.dart';
 import 'TechnicianChat .dart';
 
-String _money(double v) =>
-    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
-
 String _time(DateTime? t) =>
     t == null ? '--:--' : DateFormat('hh:mm a').format(t);
 
@@ -570,23 +567,10 @@ class _ActiveJobBody extends StatelessWidget {
       child: Column(
         children: [
           _diagnosisBox(),
-          _partsHeader(context),
-          const SizedBox(height: 12),
-          if (job.parts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                'No parts logged yet',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-            )
-          else
-            ...job.parts.map(_partTile),
           const SizedBox(height: 20),
           _photosHeader(),
           const SizedBox(height: 12),
           _photosRow(context),
-          _billingBox(),
         ],
       ),
     );
@@ -632,83 +616,6 @@ class _ActiveJobBody extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Widget _partsHeader(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const Flexible(
-          child: Text(
-            'Logged Parts & Hardware',
-            style: AppTextStyles.sectionHeader,
-          ),
-        ),
-        InkWell(
-          onTap: state.isEditable && !state.isUpdating
-              ? () => _addPart(context)
-              : null,
-          child: Row(
-            children: [
-              Icon(
-                Icons.add_circle_outline,
-                size: 18,
-                color: state.isEditable ? AppColors.primary : Colors.grey,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                'Add Item',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: state.isEditable
-                      ? const Color(0xFF1456E0)
-                      : Colors.grey,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _partTile(JobPart part) {
-    final note = (part.note ?? '').trim();
-    return buildCustomContainer(
-      cardColor: AppColors.bluenewcontainer,
-      child: Row(
-        children: [
-          const Icon(Icons.settings_outlined, size: 20, color: Colors.grey),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(part.name, style: AppTextStyles.cardTitle),
-                const SizedBox(height: 2),
-                Text(
-                  'Qty: ${part.qty}${note.isEmpty ? '' : ' • $note'}',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
-            ),
-          ),
-          Text('+ EGP ${_money(part.price)}', style: AppTextStyles.cardTitle),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _addPart(BuildContext context) async {
-    final bloc = context.read<ActiveJobBloc>();
-    final part = await showModalBottomSheet<JobPart>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _AddPartSheet(),
-    );
-    if (part != null) bloc.add(AddPartRequested(part));
   }
 
   Widget _photosHeader() {
@@ -802,83 +709,6 @@ class _ActiveJobBody extends StatelessWidget {
     }
   }
 
-  Widget _billingBox() {
-    return buildCustomContainer(
-      cardColor: AppColors.bluenewcontainer,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Base Inspection & Labor',
-                style: TextStyle(color: Colors.grey),
-              ),
-              Text(
-                'EGP ${_money(job.baseAmount)}',
-                style: const TextStyle(fontSize: 12, color: Colors.black),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Logged Extra Parts',
-                style: TextStyle(color: Colors.grey),
-              ),
-              Text(
-                '+EGP ${_money(job.partsAmount)}',
-                style: const TextStyle(fontSize: 12, color: Colors.black),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Final Billing Amount',
-                      style: AppTextStyles.sectionHeader,
-                    ),
-                    Text(
-                      'Verified against labor guideline tier',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                height: 100,
-                width: 150,
-                child: CustomCardContainer(
-                  padding: const EdgeInsets.all(14),
-                  child: Text(
-                    'EGP\n${_money(job.totalAmount)}',
-                    maxLines: 2,
-                    style: const TextStyle(
-                      height: 1.1,
-                      fontSize: 24,
-                      color: Colors.blueAccent,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _completeSection(BuildContext context) {
     final hint = state.completeHint;
     return Column(
@@ -954,7 +784,7 @@ class _ActiveJobBody extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Complete service?'),
         content: Text(
-          'Final amount: EGP ${_money(job.totalAmount)}.\nThis will close the job and generate the receipt.',
+          'This will close the job and generate the receipt.',
         ),
         actions: [
           TextButton(
@@ -1202,123 +1032,6 @@ class _PhotoSlot extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AddPartSheet extends StatefulWidget {
-  const _AddPartSheet();
-
-  @override
-  State<_AddPartSheet> createState() => _AddPartSheetState();
-}
-
-class _AddPartSheetState extends State<_AddPartSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _qty = TextEditingController(text: '1');
-  final _price = TextEditingController();
-  final _note = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _qty.dispose();
-    _price.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-    final note = _note.text.trim();
-    Navigator.pop(
-      context,
-      JobPart(
-        name: _name.text.trim(),
-        qty: int.parse(_qty.text.trim()),
-        price: double.parse(_price.text.trim()),
-        note: note.isEmpty ? null : note,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-      ),
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Add Item', style: AppTextStyles.sectionHeader),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _name,
-                decoration: const InputDecoration(labelText: 'Part name'),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Enter the part name'
-                    : null,
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _qty,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Qty'),
-                      validator: (v) {
-                        final n = int.tryParse((v ?? '').trim());
-                        return (n == null || n < 1) ? 'Qty >= 1' : null;
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _price,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Total price (EGP)',
-                      ),
-                      validator: (v) {
-                        final n = double.tryParse((v ?? '').trim());
-                        return (n == null || n <= 0)
-                            ? 'Enter a valid price'
-                            : null;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              TextFormField(
-                controller: _note,
-                decoration: const InputDecoration(
-                  labelText: 'Note (optional)',
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _submit,
-                  child: const Text('Add'),
-                ),
-              ),
-            ],
           ),
         ),
       ),
