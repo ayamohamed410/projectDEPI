@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:final_depi/features/customer_settings/data/customer_settings_repository.dart';
 
 Future<void> showEditPersonalInformationDialog({
   required BuildContext context,

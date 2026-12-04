@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../data/ai_analysis_repository.dart';
 import '../../data/firebase_ai_analysis_repository.dart';
 import '../../logic/ai_analysis_bloc.dart';
 import '../widgets/step_indicator_header.dart';

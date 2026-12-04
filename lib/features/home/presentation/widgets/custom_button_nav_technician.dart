@@ -114,7 +114,7 @@ class DashboardBottomNav extends StatelessWidget {
         color: ColorsApp.whiteColor,
         boxShadow: [
           BoxShadow(
-            color: ColorsApp.greyColor.withOpacity(0.1),
+            color: ColorsApp.greyColor.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, -3),
           ),

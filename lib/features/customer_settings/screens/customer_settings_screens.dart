@@ -6,7 +6,6 @@ import 'package:final_depi/features/customer_settings/widgets/edit_address_dialo
 import 'package:final_depi/features/customer_settings/widgets/security_section.dart';
 import 'package:flutter/material.dart';
 import '../widgets/settings_profile_card.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:final_depi/app/routes/route_screen_name.dart';

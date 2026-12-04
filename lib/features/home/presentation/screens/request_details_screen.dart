@@ -1,10 +1,9 @@
+import 'package:final_depi/core/theme/app_colors.dart';
+import 'package:final_depi/features/home/presentation/widgets/infi_and_payment_card.dart';
 import 'package:flutter/material.dart';
 
 import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:final_depi/features/jobs/jobs_repository.dart';
-
-const Color detailsBlue = Color(0xff17233F);
-const Color detailsBackground = Color(0xffF5F7FC);
 
 class RequestDetailsScreen extends StatefulWidget {
   final JobModel job;
@@ -125,21 +124,21 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     final job = widget.job;
 
     return Scaffold(
-      backgroundColor: detailsBackground,
+      backgroundColor: ColorsApp.detailsBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_ios, size: 18),
-          color: detailsBlue,
+          color: ColorsApp.detailsBlue,
         ),
         title: const Text(
           'Request Details',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
-            color: detailsBlue,
+            color: ColorsApp.detailsBlue,
           ),
         ),
       ),
@@ -157,26 +156,26 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: detailsBlue,
+                      color: ColorsApp.detailsBlue,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _infoRow(
+                  infoRow(
                     Icons.confirmation_number_outlined,
                     'Request: ${job.requestNumber.isEmpty ? job.id : job.requestNumber}',
                   ),
                   const SizedBox(height: 8),
-                  _infoRow(
+                  infoRow(
                     Icons.person_outline,
                     'Customer: ${job.customerName.isEmpty ? 'Not provided' : job.customerName}',
                   ),
                   const SizedBox(height: 8),
-                  _infoRow(
+                  infoRow(
                     Icons.location_on_outlined,
                     'Location: ${job.customerArea.isEmpty ? 'Not provided' : job.customerArea}',
                   ),
                   const SizedBox(height: 8),
-                  _infoRow(
+                  infoRow(
                     Icons.access_time,
                     'Requested: ${_dateText(job.createdAt)}',
                   ),
@@ -193,7 +192,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: detailsBlue,
+                      color: ColorsApp.detailsBlue,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -216,15 +215,15 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: detailsBlue,
+                      color: ColorsApp.detailsBlue,
                     ),
                   ),
                   const SizedBox(height: 14),
-                  _paymentRow('Base Amount', _moneyText(job.baseAmount)),
+                  paymentRow('Base Amount', _moneyText(job.baseAmount)),
                   const SizedBox(height: 10),
-                  _paymentRow('Parts Amount', _moneyText(job.partsAmount)),
+                  paymentRow('Parts Amount', _moneyText(job.partsAmount)),
                   const Divider(height: 22),
-                  _paymentRow(
+                  paymentRow(
                     'Customer Budget',
                     _moneyText(job.totalAmount),
                     bold: true,
@@ -242,11 +241,11 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: detailsBlue,
+                      color: ColorsApp.detailsBlue,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  _infoRow(
+                  infoRow(
                     Icons.phone_outlined,
                     job.customerPhone.isEmpty
                         ? 'Phone number not provided'
@@ -292,7 +291,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                       : const Icon(Icons.check_circle_outline),
                   label: Text(_isAccepting ? 'Accepting...' : 'Accept Request'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: detailsBlue,
+                    backgroundColor: ColorsApp.detailsBlue,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(0, 48),
                   ),
@@ -314,41 +313,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: child,
-    );
-  }
-
-  Widget _infoRow(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, size: 17, color: Colors.blueGrey),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 12))),
-      ],
-    );
-  }
-
-  Widget _paymentRow(String title, String amount, {bool bold = false}) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade700,
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ),
-        Text(
-          amount,
-          style: TextStyle(
-            fontSize: 12,
-            color: detailsBlue,
-            fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-          ),
-        ),
-      ],
     );
   }
 }

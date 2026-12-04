@@ -6,12 +6,12 @@ class CustomCardContainer extends StatelessWidget {
   final EdgeInsetsGeometry? marrgin;
   final Color? cardcolor;
   const CustomCardContainer({
-    Key? key,
+    super.key,
     required this.child,
     this.padding,
     this.marrgin,
     this.cardcolor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

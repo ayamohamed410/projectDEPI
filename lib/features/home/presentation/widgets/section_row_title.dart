@@ -1,4 +1,5 @@
 // Section title
+import 'package:final_depi/core/theme/app_colors.dart';
 import 'package:final_depi/features/home/presentation/screens/request_details_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -12,7 +13,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: detailsBlue),
+        Icon(icon, size: 18, color: ColorsApp.detailsBlue),
         const SizedBox(width: 7),
         Expanded(
           child: Text(
@@ -20,7 +21,7 @@ class SectionTitle extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: detailsBlue,
+              color: ColorsApp.detailsBlue,
             ),
           ),
         ),

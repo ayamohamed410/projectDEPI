@@ -1,6 +1,5 @@
 import 'package:final_depi/features/technician_home/technician_shell.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 
 
 
@@ -13,7 +12,6 @@ import '../../../../../core/services/custom_text_field.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../home/presentation/screens/customer_shell.dart';
 
-import '../../../../home/presentation/screens/customer_shell.dart';
 import '../../bloc/auth_bloc.dart';
 import '../../bloc/auth_event.dart';
 import '../forgetPassword/forget_password.dart';

@@ -1,15 +1,11 @@
-import 'package:final_depi/app/routes/route_screen_name.dart';
+import 'package:final_depi/features/home/presentation/widgets/request_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:final_depi/features/Technician/presentation/bloc/incoming_requests/incoming_requests_bloc.dart';
 
-const Color primaryBlue = Color(0xff17233F);
-const Color lightBackground = Color(0xffF5F7FC);
+import 'package:final_depi/core/theme/app_colors.dart';
 
 class IncomingRequestsScreen extends StatelessWidget {
-  /// When shown as a tab inside TechnicianShell, this switches back to the
-  /// dashboard tab. When null (opened as a normal route) it pops the route.
   final VoidCallback? onBack;
 
   const IncomingRequestsScreen({super.key, this.onBack});
@@ -17,13 +13,13 @@ class IncomingRequestsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: lightBackground,
+      backgroundColor: ColorsApp.lightBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, size: 18),
-          color: primaryBlue,
+          color: ColorsApp.primaryBlue,
           onPressed: onBack ?? () => Navigator.pop(context),
         ),
         title: const Text(
@@ -31,7 +27,7 @@ class IncomingRequestsScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: primaryBlue,
+            color: ColorsApp.primaryBlue,
           ),
         ),
         actions: const [
@@ -39,7 +35,7 @@ class IncomingRequestsScreen extends StatelessWidget {
             padding: EdgeInsets.only(right: 16),
             child: CircleAvatar(
               radius: 15,
-              backgroundColor: primaryBlue,
+              backgroundColor: ColorsApp.primaryBlue,
               child: Icon(Icons.person, color: Colors.white, size: 18),
             ),
           ),
@@ -50,7 +46,7 @@ class IncomingRequestsScreen extends StatelessWidget {
           if (state.status == IncomingRequestsStatus.initial ||
               state.status == IncomingRequestsStatus.loading) {
             return const Center(
-              child: CircularProgressIndicator(color: primaryBlue),
+              child: CircularProgressIndicator(color: ColorsApp.primaryBlue),
             );
           }
 
@@ -89,7 +85,7 @@ class IncomingRequestsScreen extends StatelessWidget {
                   Text(
                     'No incoming requests yet',
                     style: TextStyle(
-                      color: primaryBlue,
+                      color: ColorsApp.primaryBlue,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -119,7 +115,7 @@ class IncomingRequestsScreen extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: primaryBlue,
+                          color: ColorsApp.primaryBlue,
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: Text(
@@ -152,131 +148,6 @@ class IncomingRequestsScreen extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class RequestCard extends StatelessWidget {
-  final JobModel job;
-
-  const RequestCard({super.key, required this.job});
-
-  String _formatDate(DateTime? date) {
-    if (date == null) return 'Recently';
-    return '${date.day}/${date.month}/${date.year}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.circle, size: 8, color: Colors.orange),
-              const SizedBox(width: 6),
-              const Expanded(
-                child: Text(
-                  'NEW REQUEST',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.orange,
-                  ),
-                ),
-              ),
-              const Icon(Icons.calendar_today_outlined, size: 12),
-              const SizedBox(width: 4),
-              Text(
-                _formatDate(job.createdAt),
-                style: const TextStyle(fontSize: 10),
-              ),
-            ],
-          ),
-          const Divider(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const CircleAvatar(
-                radius: 20,
-                backgroundColor: lightBackground,
-                child: Icon(Icons.person, color: primaryBlue),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      job.diagnosisTitle,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: primaryBlue,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      job.customerName.isEmpty ? 'Customer' : job.customerName,
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      job.customerArea.isEmpty
-                          ? 'Location not provided'
-                          : job.customerArea,
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (job.problemDescription.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: lightBackground,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                job.problemDescription,
-                style: const TextStyle(fontSize: 11, color: primaryBlue),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.pushNamed(
-                  context,
-                  RouteScreenName.requestDetailsScreen,
-                  arguments: job,
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryBlue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              child: const Text('View Request Details'),
-            ),
-          ),
-        ],
       ),
     );
   }

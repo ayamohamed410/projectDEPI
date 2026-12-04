@@ -56,6 +56,7 @@ class AuthRepositoryImpl implements AuthRepository {
       hourlyRate: hourlyRate,
     );
   }
+  @override
   Future<UserEntity> signInWithGoogle() {
     return remoteDataSource.signInWithGoogle();
   }

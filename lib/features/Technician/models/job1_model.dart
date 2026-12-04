@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 class Job1Model {
   final String id;

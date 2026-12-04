@@ -79,7 +79,7 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                   ),
                   Chip(
                     label: Text(job.status ?? 'Completed'),
-                    backgroundColor: Colors.blue.withOpacity(0.1),
+                    backgroundColor: Colors.blue.withValues(alpha: 0.1),
                   ),
                 ],
               ),
