@@ -402,28 +402,20 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
 
   Widget _ratesCard(TechnicianProfileEntity p) {
     return buildCustomContainer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: const [
-              Icon(Icons.payments_outlined,
-                  color: AppColors.primary, size: 18),
-              SizedBox(width: 8),
-              Text('Standard Base Rates'),
-            ],
+          const Icon(Icons.payments_outlined,
+              color: AppColors.primary, size: 22),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Your Hourly Rate',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _statBox('Inspection Visit',
-                  'EGP ${p.inspectionFee.toStringAsFixed(0)}',
-                  'Credited toward repair'),
-              _statBox('Standard Labor',
-                  'EGP ${p.hourlyRate.toStringAsFixed(0)} /hr',
-                  'Official guaranteed rate'),
-            ],
+          Text(
+            'EGP ${p.hourlyRate.toStringAsFixed(0)} /hr',
+            style: AppTextStyles.priceText,
           ),
         ],
       ),

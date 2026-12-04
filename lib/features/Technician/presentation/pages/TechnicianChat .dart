@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:final_depi/features/Technician/presentation/bloc/chat/chat_bloc.dart';
 import 'package:final_depi/features/Technician/presentation/bloc/chat/chat_event.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' as intl;
@@ -14,7 +13,6 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '/core/theme/app_styles.dart';
 import '../../../jobs/job_model.dart';
 import '../../../jobs/jobs_repository.dart';
-import '../../dev/seed_chat.dart';
 import '../widgets/container.dart';
 
 class TechnicianChat extends StatelessWidget {
@@ -338,19 +336,7 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                   size: 20,
                 ),
               ),
-              title: GestureDetector(
-                onLongPress: kDebugMode
-                    ? () async {
-                        await SeedChat.seed();
-                        if (context.mounted) {
-                          context
-                              .read<ChatBloc>()
-                              .add(const LoadChatDataEvent(null));
-                          _showSnack('Chat Seed Data Loaded Successfully!');
-                        }
-                      }
-                    : null,
-                child: const Text(
+              title: const Text(
                   'Technician Chat',
                   style: TextStyle(
                     color: Colors.black,
@@ -358,7 +344,6 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                     fontSize: 18,
                   ),
                 ),
-              ),
             ),
             body: Center(
               child: Padding(
@@ -382,7 +367,7 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Long press on the "Technician Chat" title above to seed test data (Debug Mode).',
+                      'Open an active job to chat with the customer.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: Colors.grey),
                     ),
@@ -417,19 +402,7 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                 size: 20,
               ),
             ),
-            title: GestureDetector(
-              onLongPress: kDebugMode
-                  ? () async {
-                      await SeedChat.seed();
-                      if (context.mounted) {
-                        context
-                            .read<ChatBloc>()
-                            .add(LoadChatDataEvent(job.id));
-                        _showSnack('Chat Seed Data Loaded Successfully!');
-                      }
-                    }
-                  : null,
-              child: const Text(
+            title: const Text(
                 'Technician Chat',
                 style: TextStyle(
                   color: Colors.black,
@@ -437,7 +410,6 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                   fontSize: 18,
                 ),
               ),
-            ),
             actions: const [
               Padding(
                 padding: EdgeInsets.only(right: 16.0),

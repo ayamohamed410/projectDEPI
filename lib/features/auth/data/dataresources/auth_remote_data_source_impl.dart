@@ -1,10 +1,11 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/user_model.dart';
 import 'auth_remote_data_source.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseAuth firebaseAuth;
@@ -31,7 +32,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       switch (e.code) {
         case 'email-already-in-use':
           message =
-              'This email is already registered. Please use another email or log in.';
+          'This email is already registered. Please use another email or log in.';
           break;
 
         case 'invalid-email':
@@ -40,15 +41,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
         case 'weak-password':
           message =
-              'Your password is too weak. Please choose a stronger password.';
+          'Your password is too weak. Please choose a stronger password.';
           break;
 
         case 'operation-not-allowed':
-          message = 'Email and password registration is currently disabled.';
+          message =
+          'Email and password registration is currently disabled.';
           break;
 
         case 'network-request-failed':
-          message = 'Network error. Please check your internet connection.';
+          message =
+          'Network error. Please check your internet connection.';
           break;
 
         default:
@@ -59,26 +62,64 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+
   @override
   Future<UserModel> login({
     required String email,
     required String password,
   }) async {
-    final credential = await firebaseAuth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+    try {
+      final credential =
+      await firebaseAuth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-    final uid = credential.user!.uid;
+      final uid = credential.user!.uid;
 
-    final document = await firestore.collection('users').doc(uid).get();
+      final document =
+      await firestore.collection('users').doc(uid).get();
 
-    if (!document.exists) {
-      throw Exception('User data not found');
+      if (!document.exists) {
+        throw Exception('User data not found');
+      }
+
+      return UserModel.fromJson({
+        ...document.data()!,
+        'id': uid,
+      });
+
+    } on FirebaseAuthException catch (e) {
+      String message;
+
+      switch (e.code) {
+        case 'invalid-credential':
+        case 'wrong-password':
+        case 'user-not-found':
+          message = 'Incorrect email or password. Please try again.';
+          break;
+
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+
+        case 'network-request-failed':
+          message = 'Network error. Please check your internet connection.';
+          break;
+
+        case 'user-disabled':
+          message = 'This account has been disabled.';
+          break;
+
+        default:
+          message = 'Something went wrong. Please try again.';
+      }
+
+      throw Exception(message);
     }
-
-    return UserModel.fromJson({...document.data()!, 'id': uid});
   }
+
+
 
   @override
   Future<UserModel> signUpCustomer({
@@ -102,7 +143,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       role: 'customer',
     );
 
-    await firestore.collection('users').doc(uid).set(user.toJson());
+    await firestore.collection('users').doc(uid).set(
+      user.toJson(),
+    );
 
     return user;
   }
@@ -115,7 +158,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String password,
     required String specialization,
     required String experience,
-    required double hourlyRate,
+    required double hourlyRate
   }) async {
     final credential = await _createFirebaseAccount(
       email: email,
@@ -135,26 +178,25 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       hourlyRate: hourlyRate,
     );
 
-    // Save private and public technician data together.
-    final batch = firestore.batch();
+    await firestore.collection('users').doc(uid).set(
+      user.toJson(),
+    );
 
-    final userRef = firestore.collection('users').doc(uid);
-
-    final publicProfileRef = firestore
-        .collection('technician_public_profiles')
-        .doc(uid);
-
-    // Private user information.
-    batch.set(userRef, user.toJson());
-
-    // Public information displayed to customers.
-    batch.set(publicProfileRef, {
-      'name': user.name,
-      'specialization': user.specialization ?? '',
-      'experience': user.experience ?? '',
-    });
-
-    await batch.commit();
+    // Publish only the non-sensitive profile used by customer technician lists.
+    // This requires the technician self-publish Firestore rule in README.
+    // Keep account registration successful if publication is not permitted yet;
+    // an administrator can backfill missing public profiles safely.
+    try {
+      await firestore.collection('technician_public_profiles').doc(uid).set({
+        'name': name,
+        'specialization': specialization,
+        'experience': experience,
+      });
+    } on FirebaseException catch (error) {
+      // Don't expose email or phone in the public collection.
+      // The account still exists; the public profile must be synchronized.
+      debugPrint('Could not publish technician public profile: ${error.code}');
+    }
 
     return user;
   }
@@ -165,9 +207,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     await googleSignIn.initialize();
 
-    final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
+    final GoogleSignInAccount googleUser =
+    await googleSignIn.authenticate();
 
-    final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+    final GoogleSignInAuthentication googleAuth =
+        googleUser.authentication;
 
     final idToken = googleAuth.idToken;
 
@@ -175,21 +219,29 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw Exception('Google authentication failed.');
     }
 
-    final credential = GoogleAuthProvider.credential(idToken: idToken);
+    final credential = GoogleAuthProvider.credential(
+      idToken: idToken,
+    );
 
-    final userCredential = await firebaseAuth.signInWithCredential(credential);
+    final userCredential =
+    await firebaseAuth.signInWithCredential(credential);
 
     final uid = userCredential.user!.uid;
 
-    final document = await firestore.collection('users').doc(uid).get();
+    final document =
+    await firestore.collection('users').doc(uid).get();
 
     if (!document.exists) {
       await firebaseAuth.signOut();
       throw Exception('No account found. Please sign up first.');
     }
 
-    return UserModel.fromJson({...document.data()!, 'id': uid});
+    return UserModel.fromJson({
+      ...document.data()!,
+      'id': uid,
+    });
   }
+
 
   @override
   Future<void> logout() async {

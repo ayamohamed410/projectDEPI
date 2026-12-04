@@ -6,14 +6,16 @@ import 'package:final_depi/features/customer_request_status/widgets/cancel_reque
 import 'package:final_depi/features/customer_request_status/widgets/request_info_card.dart';
 import 'package:final_depi/features/customer_request_status/widgets/service_progress_card.dart';
 import 'package:final_depi/features/customer_request_status/widgets/technician_card_status.dart';
+import 'package:final_depi/features/customer_settings/screens/customer_settings_screens.dart';
 import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RequestStatusScreen extends StatelessWidget {
-  const RequestStatusScreen({super.key, this.onBack});
+  const RequestStatusScreen({super.key, this.onBack, this.onHomeTap});
 
   final VoidCallback? onBack;
+  final VoidCallback? onHomeTap;
 
   @override
   Widget build(BuildContext context) {
@@ -113,14 +115,33 @@ class RequestStatusScreen extends StatelessWidget {
               ),
             ),
           ),
+          // IconButton(
+          //   tooltip: 'Home',
+          //   onPressed: onHomeTap ?? onBack,
+          //   icon: const Icon(
+          //     Icons.home_outlined,
+          //     color: ColorsApp.primaryColor,
+          //   ),
+          // ),
 
-          const CircleAvatar(
-            radius: 17,
-            backgroundColor: ColorsApp.primaryColor,
-            child: Icon(
-              Icons.person_outline,
-              color: ColorsApp.whiteColor,
-              size: 20,
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CustomerSettingsScreen(),
+                ),
+              );
+            },
+            icon: const CircleAvatar(
+              radius: 17,
+              backgroundColor: ColorsApp.primaryColor,
+              child: Icon(
+                Icons.person_outline,
+                color: ColorsApp.whiteColor,
+                size: 20,
+              ),
             ),
           ),
         ],

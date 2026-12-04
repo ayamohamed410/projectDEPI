@@ -52,3 +52,9 @@ app.*.map.json
 **/key.properties
 *.jks
 *.keystore
+
+# Firebase Admin dependencies
+firebase_admin_tools/node_modules/
+
+# Flutter widget preview files
+.widget_preview/
