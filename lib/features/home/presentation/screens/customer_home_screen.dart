@@ -68,48 +68,72 @@ class _LocationAndTierRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: const [
-            Icon(Icons.location_on, color: Colors.blue, size: 18),
-            SizedBox(width: 4),
-            Text(
-              'Location not set',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-                fontSize: 13,
-              ),
-            ),
-            Icon(Icons.keyboard_arrow_down, size: 18, color: Colors.black54),
-          ],
+        Expanded(
+          child: user == null
+              ? _addressLabel('Location not set')
+              : StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                  stream: FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(user.uid)
+                      .snapshots(),
+                  builder: (context, snapshot) {
+                    final data = snapshot.data?.data();
+                    final address = data?['address'];
+                    String label = 'Location not set';
+                    if (address is Map) {
+                      final area = (address['area'] ?? '').toString().trim();
+                      final street = (address['street'] ?? '').toString().trim();
+                      final parts = [area, street].where((part) => part.isNotEmpty);
+                      if (parts.isNotEmpty) label = parts.join(', ');
+                    }
+                    return _addressLabel(label);
+                  },
+                ),
         ),
+        const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             color: const Color(0xFFE8EAF6),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Row(
-            children: const [
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Icon(Icons.verified, size: 12, color: Colors.indigo),
               SizedBox(width: 4),
-              Text(
-                'Elite Tier',
-                style: TextStyle(
-                  color: Colors.indigo,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              Text('Elite Tier', style: TextStyle(
+                color: Colors.indigo, fontSize: 11, fontWeight: FontWeight.bold,
+              )),
             ],
           ),
         ),
       ],
     );
   }
+
+  Widget _addressLabel(String address) => Row(
+    children: [
+      const Icon(Icons.location_on, color: Colors.blue, size: 18),
+      const SizedBox(width: 4),
+      Flexible(
+        child: Text(
+          address,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class _WelcomeHeader extends StatelessWidget {

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/user_model.dart';
@@ -180,6 +181,22 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     await firestore.collection('users').doc(uid).set(
       user.toJson(),
     );
+
+    // Publish only the non-sensitive profile used by customer technician lists.
+    // This requires the technician self-publish Firestore rule in README.
+    // Keep account registration successful if publication is not permitted yet;
+    // an administrator can backfill missing public profiles safely.
+    try {
+      await firestore.collection('technician_public_profiles').doc(uid).set({
+        'name': name,
+        'specialization': specialization,
+        'experience': experience,
+      });
+    } on FirebaseException catch (error) {
+      // Don't expose email or phone in the public collection.
+      // The account still exists; the public profile must be synchronized.
+      debugPrint('Could not publish technician public profile: ${error.code}');
+    }
 
     return user;
   }
