@@ -1,14 +1,11 @@
 
 
   import 'dart:async';
-import 'package:final_depi/features/Technician/presentation/pages/technician_active_job.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../jobs/jobs_repository.dart';
-import '../../dev/seed_jobs.dart';
 import '../bloc/jobs_history_bloc.dart';
 import '../widgets/JobCard.dart';
 import 'TechnicianChat .dart';
@@ -198,44 +195,8 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
         elevation: 0,
         title: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: GestureDetector(
-            onLongPress: () async {
-              if (kDebugMode) {
-                await SeedJobs.seed();
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Seed data written successfully! Remove before delivery.')),
-                );
-                context.read<JobsHistoryBloc>().add(LoadJobsHistory());
-              }
-            },
-            child: Row(
+          child: Row(
               children: [
-                if (kDebugMode)
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-                    onPressed: () async {
-                      try {
-                        await SeedJobs.seed();
-                        if (context.mounted) {
-                          context.read<JobsHistoryBloc>().add(LoadJobsHistory());
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Seed data written successfully!')),
-                          );
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Error: $e')),
-                          );
-                        }
-                      }
-                    },
-                    child: const Text('تحميل البيانات التجريبية', style: TextStyle(color: Colors.white)),
-                  ),
-                ),
                 Container(
                   width: 24,
                   height: 24,
@@ -251,7 +212,6 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                 ),
               ],
             ),
-          ),
         ),
         actions: [
           Padding(
@@ -312,48 +272,6 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    ElevatedButton(
-                      onPressed: () {
-                        const activeStatuses = [
-                          'accepted',
-                          'on_way',
-                          'arrived',
-                          'in_progress',
-                        ];
-                        final active = state.allJobs
-                            .where((j) => activeStatuses.contains(j.status.trim()))
-                            .toList();
-
-                        if (active.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'No active job found. Jobs loaded: ${state.allJobs.length}',
-                              ),
-                            ),
-                          );
-                          return;
-                        }
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                TechnicianActiveJob(jobId: active.first.id),
-                          ),
-                        ).then((_) {
-                          // The tab stays alive inside the shell, so reload
-                          // the list after the job screen closes.
-                          if (context.mounted) {
-                            context
-                                .read<JobsHistoryBloc>()
-                                .add(LoadJobsHistory());
-                          }
-                        });
-                      },
-                      child: const Text('Open Active Job'),
-                    ),
-                    const SizedBox(height: 12),
                     // Search Bar & Filter icon
                     CustomCardContainer(
                       padding: const EdgeInsets.all(10),
