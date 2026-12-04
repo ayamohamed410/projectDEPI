@@ -27,7 +27,6 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
     on<RetryPressed>(_onRetry);
     on<JobUpdated>(_onJobUpdated);
     on<AdvanceStatus>(_onAdvanceStatus);
-    on<AddPartRequested>(_onAddPart);
     on<PhotoPicked>(_onPhotoPicked);
     on<CompletePressed>(_onComplete);
     on<ReportIssueRequested>(_onReportIssue);
@@ -138,27 +137,6 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
       emit(state.copyWith(
         isUpdating: false,
         message: 'Could not update the status: $e',
-      ));
-    }
-  }
-
-  // --------------------------------------------------------------- parts
-
-  Future<void> _onAddPart(
-    AddPartRequested event,
-    Emitter<ActiveJobState> emit,
-  ) async {
-    final job = state.job;
-    if (job == null || !state.isEditable) return;
-
-    emit(state.copyWith(isUpdating: true));
-    try {
-      await _repository.addPart(job.id, event.part);
-      emit(state.copyWith(isUpdating: false, message: 'Part added.'));
-    } catch (e) {
-      emit(state.copyWith(
-        isUpdating: false,
-        message: 'Could not add the part: $e',
       ));
     }
   }

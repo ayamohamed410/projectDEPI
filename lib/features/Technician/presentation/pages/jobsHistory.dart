@@ -91,7 +91,6 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
               const SizedBox(height: 8),
               Text('Customer: ${job.customerName ?? "-"}', style: const TextStyle(fontSize: 14, color: Colors.black87)),
               const SizedBox(height: 8),
-              Text('Net Payout: EGP ${job.netPayout ?? 0}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.green)),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -136,14 +135,6 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                 title: const Text('Oldest First'),
                 onTap: () {
                   context.read<JobsHistoryBloc>().add(const SortJobsEvent('oldest'));
-                  Navigator.pop(ctx);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.attach_money, color: Color(0xFF0066FF)),
-                title: const Text('Highest Payout'),
-                onTap: () {
-                  context.read<JobsHistoryBloc>().add(const SortJobsEvent('payout'));
                   Navigator.pop(ctx);
                 },
               ),
@@ -423,17 +414,6 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                                     ),
                                   ),
                                 ],
-                              ),
-                            ],
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text('Net Invoiced', style: AppTextStyles.cardTitle),
-                              const SizedBox(height: 2),
-                              Text(
-                                'EGP ${NumberFormat('#,##0').format(state.netInvoiced)}',
-                                style: AppTextStyles.cardTitle,
                               ),
                             ],
                           ),

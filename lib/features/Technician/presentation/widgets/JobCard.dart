@@ -145,12 +145,6 @@ class Jobcard extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
-                children: [
-                  Text("Net Payout"),
-                  Text("$varpayout", style: AppCardStyles.payoutAmount),
-                ],
-              ),
             ],
           ),
           SizedBox(height: 12),
@@ -283,16 +277,6 @@ class Jobcard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        const Text('Fee Credited', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text(
-                          'EGP ${job.cancellationFee?.toStringAsFixed(0) ?? '0'}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0066FF)),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               )
@@ -366,16 +350,6 @@ class Jobcard extends StatelessWidget {
                   )
                 else ...[
                   _buildRatingPill(job),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text('Net Payout', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                      Text(
-                        'EGP ${job.netPayout.toStringAsFixed(0)}',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87),
-                      ),
-                    ],
-                  ),
                 ],
               ],
             ),

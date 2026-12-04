@@ -422,14 +422,6 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8),
-                            Text(
-                              "EGP 400-650",
-                              style: TextStyle(
-                                color: Colors.blue,
-                                fontSize: 18,
-                              ),
-                            ),
                           ],
                         ),
 
