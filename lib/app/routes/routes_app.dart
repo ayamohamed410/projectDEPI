@@ -3,7 +3,6 @@ import 'package:final_depi/features/home/presentation/screens/incoming_requests_
 import 'package:final_depi/features/home/presentation/screens/request_details_screen.dart';
 import 'package:flutter/material.dart';
 
-
 import '../../features/auth/presentation/pages/forgetPassword/forget_password.dart';
 import '../../features/auth/presentation/pages/login/login_screen.dart';
 import '../../features/auth/presentation/pages/register/selection_screen.dart';
@@ -26,8 +25,6 @@ import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/customer_chat/screens/customer_chat_screen.dart';
 import '../../features/customer_service_details/screens/customer_service_details_screen.dart';
 import '../../features/customer_settings/screens/customer_settings_screens.dart';
-
-import '../../features/rating_and_review/screens/rating_and_review_screen.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../features/Technician/presentation/bloc/incoming_requests/incoming_requests_bloc.dart';

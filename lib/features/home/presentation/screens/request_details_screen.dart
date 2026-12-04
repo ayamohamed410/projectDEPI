@@ -17,9 +17,12 @@ class RequestDetailsScreen extends StatefulWidget {
 
 class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
   bool _isAccepting = false;
+  bool _isDeclining = false;
+
+  bool get _isProcessing => _isAccepting || _isDeclining;
 
   Future<void> _acceptRequest() async {
-    if (_isAccepting) return;
+    if (_isProcessing) return;
 
     setState(() => _isAccepting = true);
 
@@ -39,14 +42,71 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     } catch (e) {
       if (!mounted) return;
 
+      setState(() => _isAccepting = false);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not accept request: $e'),
           backgroundColor: Colors.red,
         ),
       );
+    }
+  }
 
-      setState(() => _isAccepting = false);
+  Future<void> _declineRequest() async {
+    if (_isProcessing) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Decline Request?'),
+          content: const Text('Are you sure you want to decline this request?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Keep Request'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Decline', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDeclining = true);
+
+    try {
+      await JobsRepository().cancelJob(
+        widget.job.id,
+        cancelledBy: 'technician',
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Request declined successfully.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() => _isDeclining = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not decline request: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -58,14 +118,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
   String _moneyText(double amount) {
     if (amount <= 0) return 'Not specified';
     return 'EGP ${amount.toStringAsFixed(0)}';
-  }
-
-  Future<void> _showDeclineNotice() async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Decline action needs a separate rejection status.'),
-      ),
-    );
   }
 
   @override
@@ -214,20 +266,20 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: _isAccepting ? null : _showDeclineNotice,
+                  onPressed: _isProcessing ? null : _declineRequest,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
                     side: const BorderSide(color: Colors.red),
                     minimumSize: const Size(0, 48),
                   ),
-                  child: const Text('Decline'),
+                  child: Text(_isDeclining ? 'Declining...' : 'Decline'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 flex: 2,
                 child: ElevatedButton.icon(
-                  onPressed: _isAccepting ? null : _acceptRequest,
+                  onPressed: _isProcessing ? null : _acceptRequest,
                   icon: _isAccepting
                       ? const SizedBox(
                           width: 17,

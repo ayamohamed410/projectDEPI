@@ -1,13 +1,19 @@
-import 'package:final_depi/app/routes/route_screen_name.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:final_depi/features/technician_home/widgets/home_request_card.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:final_depi/core/theme/app_colors.dart';
 import 'package:final_depi/features/home/presentation/widgets/technician_card_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:final_depi/features/Technician/presentation/bloc/incoming_requests/incoming_requests_bloc.dart';
+import 'package:final_depi/app/routes/route_screen_name.dart';
 
 class TechnicianHome extends StatelessWidget {
-  /// Switch to the Requests tab (provided by TechnicianShell).
+  /// Switch to the Requests tab inside TechnicianShell.
   final VoidCallback onReviewInbox;
 
-  /// Switch to the Profile tab (provided by TechnicianShell).
+  /// Switch to the Profile tab inside TechnicianShell.
   final VoidCallback onOpenProfile;
 
   const TechnicianHome({
@@ -18,66 +24,95 @@ class TechnicianHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+
     return Scaffold(
       backgroundColor: ColorsApp.background,
       appBar: AppBar(
         backgroundColor: ColorsApp.blue,
-        title: Text("Technician Home", style: TextStyle(fontSize: 14)),
+        title: const Text('Technician Home', style: TextStyle(fontSize: 14)),
         elevation: 22,
-
         actions: [
           Stack(
             children: [
               Container(
                 width: 33,
                 height: 33,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.black,
                   shape: BoxShape.circle,
                 ),
               ),
               IconButton(
                 onPressed: onOpenProfile,
-                icon: Icon(Icons.person_outline, color: Colors.white, size: 22),
+                icon: const Icon(
+                  Icons.person_outline,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
             ],
           ),
         ],
       ),
-
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Technician information
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     radius: 30,
-
-                    backgroundImage: AssetImage("assets/images/technician.png"),
+                    backgroundImage: AssetImage('assets/images/technician.png'),
                   ),
-                  SizedBox(width: 14),
+                  const SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("""Welcome back, 
-Mahmoud""", style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-                        Text(
-                          "Master Plumber",
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Color(0xff44474D),
-                          ),
+                    child:
+                        StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                          stream: uid == null
+                              ? null
+                              : FirebaseFirestore.instance
+                                    .collection('users')
+                                    .doc(uid)
+                                    .snapshots(),
+                          builder: (context, snapshot) {
+                            final data = snapshot.data?.data();
+
+                            final technicianName =
+                                (data?['name'] ?? 'Technician').toString();
+
+                            final specialization =
+                                (data?['specialization'] ?? 'Technician')
+                                    .toString();
+
+                            return Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Welcome back,\n$technicianName',
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  specialization,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xff44474D),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
-                      ],
-                    ),
                   ),
-                  Icon(
+                  const Icon(
                     Icons.handyman_outlined,
                     color: Color(0xFF555B65),
                     size: 21,
@@ -87,60 +122,62 @@ Mahmoud""", style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
                       Container(
                         width: 31,
                         height: 29,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Color(0xffEFF4FF),
                           shape: BoxShape.circle,
                         ),
                       ),
                       IconButton(
-                        icon: Icon(Icons.notifications_outlined),
+                        icon: const Icon(Icons.notifications_outlined),
                         onPressed: () {},
                       ),
                     ],
                   ),
                 ],
               ),
-              SizedBox(height: 10),
+
+              const SizedBox(height: 10),
 
               Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Statistics cards
                   Row(
                     children: [
                       Expanded(
                         child: TechnicianCard(
                           icon: Icons.check_circle_outline,
                           iconColor: Colors.blue,
-                          text1: "Completed Today",
-                          text2: "3 Jobs",
-                          text3: "100% on-time arrival",
+                          text1: 'Completed Today',
+                          text2: '3 Jobs',
+                          text3: '100% on-time arrival',
                         ),
                       ),
-                      SizedBox(width: 12),
-
+                      const SizedBox(width: 12),
                       Expanded(
                         child: TechnicianCard(
                           icon: Icons.timelapse_outlined,
                           iconColor: Colors.blue,
-                          text1: "In Progress",
-                          text2: "1 Active",
-                          text3: "Dispatched",
+                          text1: 'In Progress',
+                          text2: '1 Active',
+                          text3: 'Dispatched',
                         ),
                       ),
                     ],
                   ),
+
                   TechnicianCard(
                     icon: Icons.star_border,
-                    iconColor: Color(0xffBB7700),
-                    text1: "Rating Score",
-                    text2: "4.9",
-                    text3: "184 reviews",
+                    iconColor: const Color(0xffBB7700),
+                    text1: 'Rating Score',
+                    text2: '4.9',
+                    text3: '184 reviews',
                   ),
 
-                  SizedBox(height: 29),
+                  const SizedBox(height: 29),
 
-                  // Ongoing job heading
+                  // Ongoing Job
                   Row(
                     children: [
                       Container(
@@ -163,7 +200,7 @@ Mahmoud""", style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
                           ),
                         ),
                       ),
-                      Text(
+                      const Text(
                         '#7H-9482',
                         style: TextStyle(
                           fontSize: 12,
@@ -174,7 +211,7 @@ Mahmoud""", style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
                     ],
                   ),
 
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
                   Container(
                     width: double.infinity,
@@ -203,7 +240,6 @@ Mahmoud""", style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
                                   fontSize: 19,
                                   height: 1.3,
                                   fontWeight: FontWeight.bold,
-                                  // color: ,
                                 ),
                               ),
                             ),
@@ -239,63 +275,14 @@ Mahmoud""", style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
-                        Text("""Emergency plumbing & valve
-replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
-                        SizedBox(height: 8),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 15,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.horizontal(
-                              left: Radius.circular(18),
-                              right: Radius.circular(18),
-                            ),
-                            color: Color(0xffEFF4FF),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              CircleAvatar(
-                                radius: 20,
-                                backgroundColor: Color(0xffDCE9FF),
-                                child: Text("TM"),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      "Tarek Mansour",
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const Text(
-                                      "Apt 402, South Teseen St, New Cairo",
-                                      style: TextStyle(
-                                        color: Color(0xff44474D),
-                                        fontSize: 12,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () {},
-                                icon: const Icon(
-                                  Icons.phone_outlined,
-                                  color: Colors.blue,
-                                ),
-                              ),
-                            ],
+                        const Text(
+                          'Emergency plumbing & valve\nreplacement',
+                          style: TextStyle(
+                            color: Color(0xff44474D),
+                            fontSize: 14,
                           ),
                         ),
-                        SizedBox(height: 18),
+                        const SizedBox(height: 18),
                         SizedBox(
                           width: double.infinity,
                           height: 46,
@@ -304,16 +291,14 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
                               context,
                               RouteScreenName.technicianActiveJob,
                             ),
-
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.black,
-                              //                           elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: Text(
-                              "Continue Active Job",
+                            child: const Text(
+                              'Continue Active Job',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 18,
@@ -324,151 +309,127 @@ replacement""", style: TextStyle(color: Color(0xff44474D), fontSize: 14)),
                       ],
                     ),
                   ),
-                  SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Text(
-                        'Incoming Requests',
-                        style: TextStyle(
-                          fontSize: 19,
-                          letterSpacing: 0.2,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(width: 12),
 
-                      Container(
-                        width: 20,
-                        height: 20,
-                        decoration: const BoxDecoration(
-                          color: Color(0xffDCE9FF),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          "1",
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      Spacer(),
-                      Text(
-                        'Review Inbox',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF0051D5),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: onReviewInbox,
-                        icon: Icon(
-                          Icons.arrow_forward_ios_outlined,
-                          size: 14,
-                          color: Color(0xFF0051D5),
-                        ),
-                      ),
-                    ],
-                  ),
-                  //*******************Card Incoming Requist********************* */
+                  const SizedBox(height: 18),
 
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.035),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFE8F0FF),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                  // Incoming requests from Firestore through BLoC
+                  BlocBuilder<IncomingRequestsBloc, IncomingRequestsState>(
+                    builder: (context, state) {
+                      final requests = state.requests;
 
-                              child: Icon(
-                                Icons.heat_pump_rounded,
-                                size: 15,
-                                color: Colors.blue,
-                              ),
-                            ),
-                            SizedBox(width: 10),
-
-                            Expanded(
-                              child: Text(
-                                'Water Heater Thermostat\nFailure',
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Text(
+                                'Incoming Requests',
                                 style: TextStyle(
                                   fontSize: 19,
-                                  height: 1.3,
+                                  letterSpacing: 0.2,
                                   fontWeight: FontWeight.bold,
-                                  // color: ,
                                 ),
                               ),
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              "EGP 400-650",
-                              style: TextStyle(
-                                color: Colors.blue,
-                                fontSize: 18,
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xffDCE9FF),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    '${requests.length}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-
-                        Text(
-                          "1.8 km away • New Cairo",
-                          style: TextStyle(
-                            color: Color(0xff44474D),
-                            fontSize: 14,
+                              const Spacer(),
+                              TextButton(
+                                onPressed: onReviewInbox,
+                                child: const Text('See all'),
+                              ),
+                            ],
                           ),
-                        ),
 
-                        SizedBox(height: 13),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: onReviewInbox,
-                                child: const Text(
-                                  "Review Inbox",
-                                  style: TextStyle(fontSize: 14),
-                                ),
+                          const SizedBox(height: 10),
+
+                          if ((state.status == IncomingRequestsStatus.initial ||
+                                  state.status ==
+                                      IncomingRequestsStatus.loading) &&
+                              requests.isEmpty)
+                            const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(20),
+                                child: CircularProgressIndicator(),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: onReviewInbox,
-                                child: const Text(
-                                  "View Details",
-                                  style: TextStyle(fontSize: 14),
-                                ),
+                            )
+                          else if (state.status ==
+                                  IncomingRequestsStatus.error &&
+                              requests.isEmpty)
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(18),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    state.errorMessage ??
+                                        'Could not load requests',
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      context.read<IncomingRequestsBloc>().add(
+                                        const RetryIncomingRequests(),
+                                      );
+                                    },
+                                    child: const Text('Retry'),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else if (requests.isEmpty)
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Column(
+                                children: [
+                                  Icon(
+                                    Icons.inbox_outlined,
+                                    size: 35,
+                                    color: Colors.grey,
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    'No incoming requests yet',
+                                    style: TextStyle(
+                                      color: Color(0xff17233F),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else
+                            buildHomeRequestCard(context, requests.first),
+                        ],
+                      );
+                    },
                   ),
-                  SizedBox(height: 18),
+
+                  const SizedBox(height: 18),
                 ],
               ),
             ],
