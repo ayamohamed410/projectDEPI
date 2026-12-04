@@ -148,11 +148,8 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
             children: [
               _headerCard(p),
               const SizedBox(height: 12),
-              _aboutCard(p),
-              const SizedBox(height: 8),
               _specialtiesCard(p),
               const SizedBox(height: 8),
-              _coverageCard(p),
               _workingHoursCard(p),
               _ratesCard(p),
               _logoutButton(context),
@@ -251,29 +248,6 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
     );
   }
 
-  Widget _aboutCard(TechnicianProfileEntity p) {
-    return buildCustomContainer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(Icons.verified_user_outlined,
-                  color: AppColors.primary, size: 18),
-              SizedBox(width: 8),
-              Text('About & Credentials', style: AppTextStyles.sectionHeader),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(p.about,
-              style: AppTextStyles.bodySmall,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis),
-        ],
-      ),
-    );
-  }
-
   Widget _specialtiesCard(TechnicianProfileEntity p) {
     return buildCustomContainer(
       child: Column(
@@ -307,43 +281,6 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
                           Text(s, style: AppTextStyles.cardTitle),
                         ],
                       ),
-                    ))
-                .toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _coverageCard(TechnicianProfileEntity p) {
-    return buildCustomContainer(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Row(
-                children: [
-                  Icon(Icons.location_searching,
-                      color: AppColors.primary, size: 18),
-                  SizedBox(width: 8),
-                  Text('Coverage Areas', style: AppTextStyles.sectionHeader),
-                ],
-              ),
-              Text('Greater Cairo',
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600)),
-            ],
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: p.coverageAreas
-                .map((a) => buildCustomContainer(
-                      cardColor: AppColors.bluenewcontainer,
-                      child: Text(a),
                     ))
                 .toList(),
           ),
