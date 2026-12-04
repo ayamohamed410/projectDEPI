@@ -5,12 +5,6 @@ import '../models/user_model.dart';
 import 'auth_remote_data_source.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-
-import '../models/user_model.dart';
-import 'auth_remote_data_source.dart';
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseAuth firebaseAuth;
@@ -67,31 +61,64 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+
   @override
   Future<UserModel> login({
     required String email,
     required String password,
   }) async {
-    final credential =
-    await firebaseAuth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+    try {
+      final credential =
+      await firebaseAuth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-    final uid = credential.user!.uid;
+      final uid = credential.user!.uid;
 
-    final document =
-    await firestore.collection('users').doc(uid).get();
+      final document =
+      await firestore.collection('users').doc(uid).get();
 
-    if (!document.exists) {
-      throw Exception('User data not found');
+      if (!document.exists) {
+        throw Exception('User data not found');
+      }
+
+      return UserModel.fromJson({
+        ...document.data()!,
+        'id': uid,
+      });
+
+    } on FirebaseAuthException catch (e) {
+      String message;
+
+      switch (e.code) {
+        case 'invalid-credential':
+        case 'wrong-password':
+        case 'user-not-found':
+          message = 'Incorrect email or password. Please try again.';
+          break;
+
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+
+        case 'network-request-failed':
+          message = 'Network error. Please check your internet connection.';
+          break;
+
+        case 'user-disabled':
+          message = 'This account has been disabled.';
+          break;
+
+        default:
+          message = 'Something went wrong. Please try again.';
+      }
+
+      throw Exception(message);
     }
-
-    return UserModel.fromJson({
-      ...document.data()!,
-      'id': uid,
-    });
   }
+
+
 
   @override
   Future<UserModel> signUpCustomer({
@@ -197,6 +224,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       'id': uid,
     });
   }
+
 
   @override
   Future<void> logout() async {
