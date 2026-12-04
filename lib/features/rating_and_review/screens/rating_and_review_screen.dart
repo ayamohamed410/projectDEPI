@@ -14,7 +14,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:final_depi/features/jobs/jobs_repository.dart';
 
 class RatingReviewScreen extends StatefulWidget {
-  const RatingReviewScreen({super.key, required this.job});
+  const RatingReviewScreen({super.key, required this.job, this.onHomeTap});
+
+  final VoidCallback? onHomeTap;
   final JobModel job;
 
   @override
@@ -215,8 +217,8 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                     ),
 
                     const SizedBox(height: 24),
-                    const TrustNote(),
-                    const SizedBox(height: 24),
+                    // const TrustNote(),
+                    // const SizedBox(height: 24),
 
                     SubmitReviewButton(
                       onPressed: _isSubmitting ? null : _submitReview,
@@ -229,7 +231,14 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                         onPressed: _isSubmitting
                             ? null
                             : () {
-                                Navigator.maybePop(context);
+                                if (widget.onHomeTap != null) {
+                                  widget.onHomeTap!();
+                                } else {
+                                  Navigator.popUntil(
+                                    context,
+                                    (route) => route.isFirst,
+                                  );
+                                }
                               },
                         child: const Text(
                           'Skip for Now',

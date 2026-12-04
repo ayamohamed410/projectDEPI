@@ -10,8 +10,14 @@ import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:flutter/material.dart';
 
 class CustomerServiceDetailsScreen extends StatelessWidget {
-  const CustomerServiceDetailsScreen({super.key, required this.job});
+  const CustomerServiceDetailsScreen({
+    super.key,
+    required this.job,
+    this.onHomeTap,
+  });
+
   final JobModel job;
+  final VoidCallback? onHomeTap;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +81,7 @@ class CustomerServiceDetailsScreen extends StatelessWidget {
             const SizedBox(height: 12),
             ServiceTimelineSection(job: job),
             const SizedBox(height: 16),
-            CustomerActionsSection(job: job),
+            CustomerActionsSection(job: job, onHomeTap: onHomeTap),
           ],
         ),
       ),

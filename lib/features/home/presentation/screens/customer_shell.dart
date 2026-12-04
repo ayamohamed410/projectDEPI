@@ -45,7 +45,10 @@ class _CustomerShellState extends State<CustomerShell> {
               create: (_) =>
                   RequestStatusBloc(JobsRepository())
                     ..add(const LoadLatestRequest()),
-              child: RequestStatusScreen(onBack: () => _select(0)),
+              child: RequestStatusScreen(
+                onBack: () => _select(0),
+                onHomeTap: () => _select(0),
+              ),
             ),
             //*************************
             CustomerChatScreen(onBack: () => _select(0)),

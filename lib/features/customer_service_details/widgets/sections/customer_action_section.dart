@@ -5,7 +5,8 @@ import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:final_depi/features/jobs/jobs_repository.dart';
 
 class CustomerActionsSection extends StatelessWidget {
-  const CustomerActionsSection({super.key, required this.job});
+  const CustomerActionsSection({super.key, required this.job, this.onHomeTap});
+  final VoidCallback? onHomeTap;
   final JobModel job;
 
   @override
@@ -31,7 +32,8 @@ class CustomerActionsSection extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => RatingReviewScreen(job: job),
+                  builder: (context) =>
+                      RatingReviewScreen(job: job, onHomeTap: onHomeTap),
                 ),
               );
             },

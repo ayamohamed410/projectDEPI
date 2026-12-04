@@ -73,7 +73,7 @@ class RequestStatusScreen extends StatelessWidget {
                             const SizedBox(height: 12),
                             ServiceProgressCard(job: job),
                             const SizedBox(height: 12),
-                            BookingSummaryCard(job: job),
+                            BookingSummaryCard(job: job, onHomeTap: onHomeTap),
                             const SizedBox(height: 16),
                             CancelRequestButton(),
                           ],
