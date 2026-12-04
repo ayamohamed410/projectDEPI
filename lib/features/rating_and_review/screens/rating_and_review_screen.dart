@@ -142,9 +142,12 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
     } on StateError {
       if (!mounted) return;
       _showMessage('You have already rated this service.');
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('Submit Rating Error: $e');
+      debugPrint('Stack Trace: $stackTrace');
+
       if (!mounted) return;
-      _showMessage('Could not submit review. Please try again.');
+      _showMessage('Error: $e');
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
