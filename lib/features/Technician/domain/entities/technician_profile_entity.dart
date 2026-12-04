@@ -9,9 +9,7 @@ class TechnicianProfileEntity extends Equatable {
   final String experience; // e.g. "1–3 years" (as chosen at signup)
   final int completedJobs;
   final double punctuality;
-  final String about;
   final List<String> specialties;
-  final List<String> coverageAreas;
   final String workingDays;
   final String workingHours;
   final bool emergencyAvailable;
@@ -27,9 +25,7 @@ class TechnicianProfileEntity extends Equatable {
     required this.experience,
     required this.completedJobs,
     required this.punctuality,
-    required this.about,
     required this.specialties,
-    required this.coverageAreas,
     required this.workingDays,
     required this.workingHours,
     required this.emergencyAvailable,
