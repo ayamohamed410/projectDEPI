@@ -202,7 +202,6 @@ class JobsRepository {
     final jobRef = _jobs.doc(jobId);
 
     await _db.runTransaction<void>((tx) async {
-      // Get job data
       final jobSnapshot = await tx.get(jobRef);
       final data = jobSnapshot.data();
 
@@ -217,40 +216,14 @@ class JobsRepository {
         throw StateError('This job has already been rated.');
       }
 
-      final techId = asString(data['technicianId']);
-
-      // Get technician data before writing
-      DocumentReference<Map<String, dynamic>>? techRef;
-      Map<String, dynamic> techData = {};
-
-      if (techId.isNotEmpty) {
-        techRef = _users.doc(techId);
-
-        final techSnapshot = await tx.get(techRef);
-        techData = techSnapshot.data() ?? <String, dynamic>{};
-      }
-
       // Save customer rating and review
       tx.update(jobRef, {
         'rating': rating,
         'reviewText': (reviewText ?? '').trim(),
       });
-
-      // Update technician rating
-      if (techRef != null) {
-        final count = (asDouble(techData['reviewsCount']) ?? 0).toInt();
-        final avg = asDouble(techData['ratingAvg']) ?? 0;
-
-        final newCount = count + 1;
-        final newAvg = (avg * count + rating) / newCount;
-
-        tx.set(techRef, {
-          'ratingAvg': double.parse(newAvg.toStringAsFixed(2)),
-          'reviewsCount': newCount,
-        }, SetOptions(merge: true));
-      }
     });
   }
+
   //////////////////////////////////////////////
 
   Future<void> acceptJob(String jobId) =>

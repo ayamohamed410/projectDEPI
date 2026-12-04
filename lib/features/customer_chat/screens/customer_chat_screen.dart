@@ -4,6 +4,7 @@ import 'package:final_depi/features/customer_chat/widgets/chat_header.dart';
 import 'package:final_depi/features/customer_chat/widgets/customer_chat_message.dart';
 import 'package:final_depi/features/customer_chat/widgets/message_composer.dart';
 import 'package:final_depi/features/customer_chat/widgets/protected_communication.dart';
+import 'package:final_depi/features/customer_settings/screens/customer_settings_screens.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,12 +39,12 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
     super.dispose();
   }
 
-  void _sendMessage() {
+  void _sendMessage(BuildContext chatContext) {
     final text = _messageController.text.trim();
 
     if (text.isEmpty) return;
 
-    context.read<CustomerChatBloc>().add(CustomerChatSendMessage(text));
+    chatContext.read<CustomerChatBloc>().add(CustomerChatSendMessage(text));
 
     _messageController.clear();
   }
@@ -143,7 +144,18 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              ChatHeader(onBack: widget.onBack, jobId: jobId),
+              ChatHeader(
+                onBack: widget.onBack,
+                jobId: jobId,
+                onSettingsTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CustomerSettingsScreen(),
+                    ),
+                  );
+                },
+              ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(
@@ -219,10 +231,12 @@ class _CustomerChatScreenState extends State<CustomerChatScreen> {
                   ],
                 ),
               ),
-              MessageComposer(
-                controller: _messageController,
-                onSend: _sendMessage,
-                onPickImage: _pickImage,
+              Builder(
+                builder: (chatContext) => MessageComposer(
+                  controller: _messageController,
+                  onSend: () => _sendMessage(chatContext),
+                  onPickImage: _pickImage,
+                ),
               ),
             ],
           ),

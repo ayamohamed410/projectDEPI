@@ -14,7 +14,6 @@ class CustomerSettingsRepository {
   }
 
   Future<void> saveNotificationSettings({
-    required bool emailEnabled,
     required bool pushEnabled,
     required bool smsEnabled,
   }) async {
@@ -25,11 +24,7 @@ class CustomerSettingsRepository {
     }
 
     await _firestore.collection('users').doc(user.uid).set({
-      'notificationSettings': {
-        'email': emailEnabled,
-        'push': pushEnabled,
-        'sms': smsEnabled,
-      },
+      'notificationSettings': {'push': pushEnabled, 'sms': smsEnabled},
     }, SetOptions(merge: true));
   }
 

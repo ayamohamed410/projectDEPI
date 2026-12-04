@@ -8,10 +8,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:final_depi/features/jobs/job_model.dart';
 
 class ChatHeader extends StatelessWidget {
-  const ChatHeader({super.key, this.onBack, this.jobId});
+  const ChatHeader({super.key, this.onBack, this.jobId, this.onSettingsTap});
 
   final VoidCallback? onBack;
   final String? jobId;
+  final VoidCallback? onSettingsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -43,13 +44,17 @@ class ChatHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundColor: ColorsApp.primaryColor,
-                  child: Icon(
-                    Icons.person_outline,
-                    color: ColorsApp.whiteColor,
-                    size: 20,
+                IconButton(
+                  tooltip: 'Settings',
+                  onPressed: onSettingsTap,
+                  icon: const CircleAvatar(
+                    radius: 18,
+                    backgroundColor: ColorsApp.primaryColor,
+                    child: Icon(
+                      Icons.person_outline,
+                      color: ColorsApp.whiteColor,
+                      size: 20,
+                    ),
                   ),
                 ),
               ],

@@ -5,6 +5,7 @@ import 'package:final_depi/features/customer_service_details/widgets/sections/jo
 import 'package:final_depi/features/customer_service_details/widgets/sections/scope_diagnosis_section.dart';
 import 'package:final_depi/features/customer_service_details/widgets/sections/service_timline_section.dart';
 import 'package:final_depi/features/customer_service_details/widgets/sections/technical_section.dart';
+import 'package:final_depi/features/customer_settings/screens/customer_settings_screens.dart';
 import 'package:final_depi/features/jobs/job_model.dart';
 import 'package:flutter/material.dart';
 
@@ -33,13 +34,28 @@ class CustomerServiceDetailsScreen extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              radius: 13,
-              backgroundColor: ColorsApp.primaryColor,
-              child: Icon(Icons.person, size: 17, color: ColorsApp.whiteColor),
+            padding: const EdgeInsets.only(right: 16),
+            child: IconButton(
+              tooltip: 'Settings',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CustomerSettingsScreen(),
+                  ),
+                );
+              },
+              icon: const CircleAvatar(
+                radius: 13,
+                backgroundColor: ColorsApp.primaryColor,
+                child: Icon(
+                  Icons.person_outline,
+                  size: 17,
+                  color: ColorsApp.whiteColor,
+                ),
+              ),
             ),
           ),
         ],

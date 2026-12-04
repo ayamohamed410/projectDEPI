@@ -84,7 +84,6 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
 
       if (settings is Map<String, dynamic>) {
         setState(() {
-          _emailEnabled = settings['email'] ?? true;
           _pushEnabled = settings['push'] ?? true;
           _smsEnabled = settings['sms'] ?? false;
         });
@@ -92,7 +91,6 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
     });
   }
 
-  bool _emailEnabled = true;
   bool _pushEnabled = true;
   bool _smsEnabled = false;
 
@@ -129,7 +127,6 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
   Future<void> _saveNotificationSettings() async {
     try {
       await _repository.saveNotificationSettings(
-        emailEnabled: _emailEnabled,
         pushEnabled: _pushEnabled,
         smsEnabled: _smsEnabled,
       );
@@ -204,13 +201,9 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
             const SizedBox(height: 24),
 
             NotificationsSection(
-              emailEnabled: _emailEnabled,
               pushEnabled: _pushEnabled,
               smsEnabled: _smsEnabled,
-              onEmailChanged: (value) {
-                setState(() => _emailEnabled = value);
-                _saveNotificationSettings();
-              },
+
               onPushChanged: (value) {
                 setState(() => _pushEnabled = value);
                 _saveNotificationSettings();
