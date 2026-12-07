@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../logic/ai_analysis_bloc.dart';
-import '../../logic/ai_report_save_cubit.dart';
 import 'technicians_list_screen.dart';
 
 /// Screen 9 — renders the AiReport received from Screen 8.
@@ -18,9 +16,7 @@ class AiResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AiReportSaveCubit(),
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: _bg,
         appBar: AppBar(
           backgroundColor: _bg,
@@ -46,17 +42,7 @@ class AiResultScreen extends StatelessWidget {
             ),
           ],
         ),
-        body: BlocListener<AiReportSaveCubit, AiReportSaveState>(
-          listener: (context, state) {
-            if (state is AiReportSaved) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                content: Text('Report saved on this device. It is not yet synced to Requests.'),
-              ));
-            } else if (state is AiReportSaveError) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
-            }
-          },
-          child: ListView(
+        body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
             children: [
               Row(children: [
@@ -76,6 +62,9 @@ class AiResultScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(report.title, style: const TextStyle(color: _navy, fontSize: 19, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 14),
+                Text('AI Selected Category: ${report.category}',
+                  style: const TextStyle(color: _navy, fontSize: 13, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
                 Row(children: [
                   Expanded(child: _metric('Recommended Specialty', report.specialty, Icons.build_outlined, _blue)),
                   const SizedBox(width: 8),
@@ -169,26 +158,10 @@ class AiResultScreen extends StatelessWidget {
                 icon: const Icon(Icons.search, size: 18),
                 label: const Text('Find Available Technicians', style: TextStyle(fontWeight: FontWeight.w700)),
               )),
-              const SizedBox(height: 10),
-              BlocBuilder<AiReportSaveCubit, AiReportSaveState>(builder: (context, state) {
-                final saving = state is AiReportSaving;
-                final saved = state is AiReportSaved;
-                return SizedBox(height: 48, child: OutlinedButton.icon(
-                  onPressed: saving || saved ? null : () => context.read<AiReportSaveCubit>().save(report),
-                  style: OutlinedButton.styleFrom(backgroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFFE0E5F0)), foregroundColor: _navy,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
-                  icon: saving ? const SizedBox(width: 16, height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(saved ? Icons.check_circle_outline : Icons.bookmark_border, size: 18),
-                  label: Text(saving ? 'Saving...' : saved ? 'Saved on this device' : 'Save Report Locally'),
-                ));
-              }),
+
             ],
           ),
-        ),
-      ),
-    );
+      );
   }
 
   Widget _surface({required List<Widget> children}) => Container(

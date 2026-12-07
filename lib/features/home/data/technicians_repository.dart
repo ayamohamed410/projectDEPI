@@ -1,3 +1,4 @@
+import 'service_category.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class TechnicianInfo {
@@ -42,11 +43,12 @@ class FirestoreTechniciansRepository implements TechniciansRepository {
         .collection('technician_public_profiles')
         .get();
 
-    final wanted = _normalizedCategory(category);
+    final wanted = serviceCategoryFromAi(category, category);
 
     final matches = snapshot.docs
         .map(TechnicianInfo.fromDoc)
-        .where((tech) => _normalizedCategory(tech.specialization) == wanted)
+        .where((tech) => wanted != null &&
+            serviceCategoryFromAi(tech.specialization, tech.specialization) == wanted)
         .toList();
 
     matches.sort(
@@ -55,34 +57,4 @@ class FirestoreTechniciansRepository implements TechniciansRepository {
 
     return matches;
   }
-}
-
-String _normalizedCategory(String raw) {
-  final text = raw.trim().toLowerCase();
-
-  if (text == 'hvac' || text == 'ac & cooling' || text == 'air conditioning') {
-    return 'air conditioning';
-  }
-
-  if (text == 'electrical' || text == 'electrician') {
-    return 'electrical';
-  }
-
-  if (text == 'plumber' || text == 'plumbing') {
-    return 'plumbing';
-  }
-
-  if (text == 'carpenter' || text == 'carpentry') {
-    return 'carpentry';
-  }
-
-  if (text == 'painter' || text == 'painting') {
-    return 'painting';
-  }
-
-  if (text == 'appliances' || text == 'repairs & maintenance') {
-    return 'repairs & maintenance';
-  }
-
-  return text;
 }

@@ -94,24 +94,7 @@ class _LocationAndTierRow extends StatelessWidget {
                   },
                 ),
         ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8EAF6),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.verified, size: 12, color: Colors.indigo),
-              SizedBox(width: 4),
-              Text('Elite Tier', style: TextStyle(
-                color: Colors.indigo, fontSize: 11, fontWeight: FontWeight.bold,
-              )),
-            ],
-          ),
-        ),
+
       ],
     );
   }
