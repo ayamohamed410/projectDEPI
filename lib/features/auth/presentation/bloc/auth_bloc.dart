@@ -1,3 +1,4 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/usecases/login_usecase.dart';
@@ -15,6 +16,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignUpTechnicianUseCase signUpTechnicianUseCase;
   final LogoutUseCase logoutUseCase;
   final SignInWithGoogleUseCase signInWithGoogleUseCase;
+
   AuthBloc({
     required this.loginUseCase,
     required this.signUpCustomerUseCase,
@@ -22,6 +24,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.logoutUseCase,
     required this.signInWithGoogleUseCase,
   }) : super(const AuthInitial()) {
+
     // Login
     on<LoginRequested>((event, emit) async {
       emit(const AuthLoading());
@@ -48,6 +51,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           email: event.email,
           phone: event.phone,
           password: event.password,
+          governorate: event.governorate,
+          area: event.area,
+          streetAddress: event.streetAddress,
+          latitude: event.latitude,
+          longitude: event.longitude,
+          locationMethod: event.locationMethod,
         );
 
         emit(AuthSuccess(user));
@@ -68,7 +77,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           password: event.password,
           specialization: event.specialization,
           experience: event.experience,
-          hourlyRate: event.hourlyRate
+          hourlyRate: event.hourlyRate,
+          governorate: event.governorate,
+          area: event.area,
+          streetAddress: event.streetAddress,
+          latitude: event.latitude,
+          longitude: event.longitude,
+          locationMethod: event.locationMethod,
         );
 
         emit(AuthSuccess(user));
@@ -83,19 +98,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       try {
         await logoutUseCase();
-
         emit(const AuthLogoutSuccess());
       } catch (e) {
         emit(AuthFailure(e.toString()));
       }
     });
+
     // Google Login
     on<GoogleLoginRequested>((event, emit) async {
       emit(const AuthLoading());
 
       try {
         final user = await signInWithGoogleUseCase();
-
         emit(AuthSuccess(user));
       } catch (e) {
         emit(AuthFailure(e.toString()));

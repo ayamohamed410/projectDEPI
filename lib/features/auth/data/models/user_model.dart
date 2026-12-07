@@ -1,3 +1,4 @@
+
 import '../../domain/entities/user_entity.dart';
 
 class UserModel extends UserEntity {
@@ -10,6 +11,12 @@ class UserModel extends UserEntity {
     super.specialization,
     super.experience,
     super.hourlyRate,
+    super.governorate,
+    super.area,
+    super.streetAddress,
+    super.latitude,
+    super.longitude,
+    super.locationMethod,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +29,13 @@ class UserModel extends UserEntity {
       specialization: json['specialization'],
       experience: json['experience'] as String?,
       hourlyRate: (json['hourlyRate'] as num?)?.toDouble(),
+
+      governorate: json['governorate'] as String?,
+      area: json['area'] as String?,
+      streetAddress: json['streetAddress'] as String?,
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+      locationMethod: json['locationMethod'] as String?,
     );
   }
 
@@ -35,6 +49,13 @@ class UserModel extends UserEntity {
       'specialization': specialization,
       'experience': experience,
       'hourlyRate': hourlyRate,
+
+      'governorate': governorate,
+      'area': area,
+      'streetAddress': streetAddress,
+      'latitude': latitude,
+      'longitude': longitude,
+      'locationMethod': locationMethod,
     };
   }
 }
