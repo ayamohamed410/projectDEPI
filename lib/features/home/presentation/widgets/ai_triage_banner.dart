@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../screens/describe_problem_screen.dart';
+import '../screens/customer_shell.dart';
 
 class AiSmartTriageBanner extends StatelessWidget {
   const AiSmartTriageBanner({super.key});
@@ -69,7 +70,13 @@ class AiSmartTriageBanner extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const DescribeProblemScreen(),
+                        builder: (_) => DescribeProblemScreen(
+                          onTabSelected: (index) {
+                            // Reuse the existing CustomerShell (and its tab states).
+                            CustomerShell.selectTab(context, index);
+                            Navigator.of(context).popUntil((route) => route.isFirst);
+                          },
+                        ),
                       ),
                     );
                   },

@@ -7,23 +7,29 @@ import 'package:image_picker/image_picker.dart';
 import '../../data/firebase_ai_analysis_repository.dart';
 import '../../logic/ai_analysis_bloc.dart';
 import '../widgets/step_indicator_header.dart';
+import '../widgets/ai_flow_bottom_nav.dart';
 import 'ai_result_screen.dart';
 
 /// Screen 8: issue text and photos are sent through Firebase AI Logic.
 class DescribeProblemScreen extends StatelessWidget {
-  const DescribeProblemScreen({super.key});
+  const DescribeProblemScreen({super.key, this.onTabSelected});
+
+  /// Passed by Customer Home so tab switching preserves the existing shell.
+  final ValueChanged<int>? onTabSelected;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<AiAnalysisBloc>(
       create: (_) => AiAnalysisBloc(FirebaseAiAnalysisRepository()),
-      child: const _ProblemForm(),
+      child: _ProblemForm(onTabSelected: onTabSelected),
     );
   }
 }
 
 class _ProblemForm extends StatefulWidget {
-  const _ProblemForm();
+  const _ProblemForm({this.onTabSelected});
+
+  final ValueChanged<int>? onTabSelected;
 
   @override
   State<_ProblemForm> createState() => _ProblemFormState();
@@ -129,7 +135,7 @@ class _ProblemFormState extends State<_ProblemForm> {
           );
         } else if (state is AiSuccess) {
           Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => AiResultScreen(report: state.report),
+            builder: (_) => AiResultScreen(report: state.report, onTabSelected: widget.onTabSelected),
           ));
         }
       },
@@ -154,6 +160,7 @@ class _ProblemFormState extends State<_ProblemForm> {
               }),
             ],
           ),
+          bottomNavigationBar: AiFlowBottomNav(onTabSelected: widget.onTabSelected),
           body: Form(
             key: _form,
             child: ListView(

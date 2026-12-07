@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../logic/ai_analysis_bloc.dart';
 import 'technicians_list_screen.dart';
+import '../widgets/ai_flow_bottom_nav.dart';
 
 /// Screen 9 — renders the AiReport received from Screen 8.
 /// Can display either a live Gemini report or a demo report.
 class AiResultScreen extends StatelessWidget {
   final AiReport report;
-  const AiResultScreen({super.key, required this.report});
+  const AiResultScreen({super.key, required this.report, this.onTabSelected});
+  final ValueChanged<int>? onTabSelected;
 
   static const _navy = Color(0xFF111E35);
   static const _blue = Color(0xFF1761E9);
@@ -17,6 +19,7 @@ class AiResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        bottomNavigationBar: AiFlowBottomNav(onTabSelected: onTabSelected),
         backgroundColor: _bg,
         appBar: AppBar(
           backgroundColor: _bg,
@@ -149,6 +152,7 @@ class AiResultScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => TechniciansListScreen(
+                    onTabSelected: onTabSelected,
                     category: report.category,
                     diagnosisTitle: report.title,
                     problemDescription: report.summary,

@@ -8,6 +8,7 @@ import 'package:final_depi/features/customer_request_status/screens/request_stat
 import '../../data/technicians_repository.dart';
 import '../../logic/technicians_bloc.dart';
 import '../widgets/technician_card_widget.dart';
+import '../widgets/ai_flow_bottom_nav.dart';
 
 class TechniciansListScreen extends StatelessWidget {
   const TechniciansListScreen({
@@ -16,11 +17,13 @@ class TechniciansListScreen extends StatelessWidget {
     this.diagnosisTitle,
     this.problemDescription = '',
     this.serviceLocation = '',
+    this.onTabSelected,
   });
   final String category;
   final String? diagnosisTitle;
   final String problemDescription;
   final String serviceLocation;
+  final ValueChanged<int>? onTabSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +36,7 @@ class TechniciansListScreen extends StatelessWidget {
         diagnosisTitle: diagnosisTitle,
         problemDescription: problemDescription,
         serviceLocation: serviceLocation,
+        onTabSelected: onTabSelected,
       ),
     );
   }
@@ -44,16 +48,19 @@ class _TechniciansContent extends StatelessWidget {
     required this.diagnosisTitle,
     required this.problemDescription,
     required this.serviceLocation,
+    required this.onTabSelected,
   });
   final String category;
   final String? diagnosisTitle;
   final String problemDescription;
   final String serviceLocation;
+  final ValueChanged<int>? onTabSelected;
   static const navy = Color(0xFF0F172A);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: AiFlowBottomNav(onTabSelected: onTabSelected),
       backgroundColor: const Color(0xFFF8F9FD),
       appBar: AppBar(
         backgroundColor: Colors.white,
