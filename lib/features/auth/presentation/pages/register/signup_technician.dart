@@ -9,6 +9,9 @@ import '../../../../../core/services/Custom_button_widget.dart';
 import '../../../../../core/services/custom_loading_overlay.dart';
 import '../../../../../core/services/custom_text_field.dart';
 import '../../../../../core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
+
+import 'package:geocoding/geocoding.dart';
 
 
 import '../../widgets/register/signup_section_label.dart';
@@ -21,6 +24,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/auth_bloc.dart';
 import '../../bloc/auth_event.dart';
 import '../../bloc/auth_state.dart';
+
 
 
 
@@ -45,6 +49,7 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
 
   final _areaController = TextEditingController();
   final _streetAddressController = TextEditingController();
+  final Geocoding _geocoding = Geocoding();
 
   String? _selectedSpecialization;
   String? _selectedExperience;
@@ -57,6 +62,9 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
 
   double? _latitude;
   double? _longitude;
+
+  // Readable address returned from reverse geocoding.
+  String? _currentAddress;
 
   bool _isGettingLocation = false;
 
@@ -85,7 +93,52 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
     );
   }
 
-  // Get current GPS location
+
+  Future<String?> _getAddressFromCoordinates(
+      double latitude,
+      double longitude,
+      ) async {
+    try {
+      final placemarks = await _geocoding.placemarkFromCoordinates(
+        latitude,
+        longitude,
+      );
+
+      if (placemarks.isEmpty) return null;
+
+      final place = placemarks.first;
+
+      final addressParts = [
+        place.street,
+        place.subLocality,
+        place.locality,
+        place.subAdministrativeArea,
+        place.administrativeArea,
+        place.country,
+      ];
+
+      final uniqueParts = <String>[];
+
+      for (final part in addressParts) {
+        final value = part?.trim();
+
+        if (value != null &&
+            value.isNotEmpty &&
+            !uniqueParts.contains(value)) {
+          uniqueParts.add(value);
+        }
+      }
+
+      if (uniqueParts.isEmpty) return null;
+
+      return uniqueParts.join(', ');
+    } catch (e) {
+      debugPrint('Reverse geocoding error: $e');
+      return null;
+    }
+  }
+
+  // Get current GPS location.
   Future<void> _getCurrentLocation() async {
     setState(() {
       _isGettingLocation = true;
@@ -96,7 +149,9 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
       await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
-        _showMessage('Please enable location services on your device.');
+        _showMessage(
+          'Please enable location services on your device.',
+        );
         return;
       }
 
@@ -120,10 +175,20 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
         return;
       }
 
+      // Get current position.
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 20),
         ),
+      );
+
+      if (!mounted) return;
+
+      // Convert coordinates into a readable address.
+      final address = await _getAddressFromCoordinates(
+        position.latitude,
+        position.longitude,
       );
 
       if (!mounted) return;
@@ -131,20 +196,34 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
       setState(() {
         _locationMethod = 'gps';
 
+        // Keep coordinates for Firebase.
         _latitude = position.latitude;
         _longitude = position.longitude;
 
-        // Clear manual location
+        // Save readable address for UI.
+        _currentAddress = address;
+
+        // Clear manual location.
         _governorate = null;
         _areaController.clear();
         _streetAddressController.clear();
       });
 
-      _showMessage(
-        'Your current location has been detected successfully.',
-        isError: false,
-      );
+      if (address != null) {
+        _showMessage(
+          'Your location has been detected successfully.',
+          isError: false,
+        );
+      } else {
+        _showMessage(
+          'Location detected, but the address could not be determined. '
+              'Your coordinates are saved.',
+          isError: false,
+        );
+      }
     } catch (e) {
+      debugPrint('Location error: $e');
+
       if (mounted) {
         _showMessage(
           'Unable to get your location. Please try again.',
@@ -159,18 +238,19 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
     }
   }
 
-  // Select manual location
+  // Select manual location.
   void _selectManualLocation() {
     setState(() {
       _locationMethod = 'manual';
 
-      // Clear GPS location
+      // Clear GPS data.
       _latitude = null;
       _longitude = null;
+      _currentAddress = null;
     });
   }
 
-  // Create technician account
+  // Create technician account.
   void _createAccount() {
     FocusScope.of(context).unfocus();
 
@@ -235,7 +315,7 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
         experience: _selectedExperience!,
         hourlyRate: hourlyRate,
 
-        // Location data
+        // Location data.
         locationMethod: _locationMethod,
         governorate:
         _locationMethod == 'manual' ? _governorate : null,
@@ -245,20 +325,22 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
         streetAddress: _locationMethod == 'manual'
             ? _streetAddressController.text.trim()
             : null,
+
+        // Coordinates are still sent to Firebase.
         latitude: _latitude,
         longitude: _longitude,
       ),
     );
   }
 
-  // Location section
+  // Location section.
   Widget _buildLocationSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SignupSectionLabel(title: 'Your Location'),
 
-        // GPS option
+        // GPS option.
         InkWell(
           onTap: _isGettingLocation ? null : _getCurrentLocation,
           borderRadius: BorderRadius.circular(14),
@@ -285,6 +367,7 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
                   size: 26,
                 ),
                 const SizedBox(width: 12),
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,19 +380,24 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
+
                       Text(
-                        _locationMethod == 'gps' &&
-                            _latitude != null
-                            ? 'Location detected successfully'
+                        _locationMethod == 'gps'
+                            ? (_currentAddress ??
+                            'Address unavailable. Coordinates saved.')
                             : 'Detect your location using GPS',
                         style: const TextStyle(
                           color: Colors.grey,
                           fontSize: 12,
+                          height: 1.5,
                         ),
                       ),
                     ],
                   ),
                 ),
+
+                const SizedBox(width: 8),
+
                 if (_isGettingLocation)
                   const SizedBox(
                     width: 20,
@@ -348,7 +436,7 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
 
         const SizedBox(height: 14),
 
-        // Manual location option
+        // Manual location option.
         InkWell(
           onTap: _selectManualLocation,
           borderRadius: BorderRadius.circular(14),
@@ -407,7 +495,7 @@ class _SignupTechnicianScreenState extends State<SignupTechnicianScreen> {
           ),
         ),
 
-        // Manual location fields
+        // Manual location fields.
         if (_locationMethod == 'manual') ...[
           const SizedBox(height: 20),
 

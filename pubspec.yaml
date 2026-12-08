@@ -53,6 +53,8 @@ dependencies:
   firebase_app_check: ^0.5.2
   firebase_storage: ^14.1.0
   geolocator: ^14.0.2
+  geocoding: ^5.1.0
+
 
 
 dev_dependencies:

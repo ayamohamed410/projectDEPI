@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../../../core/constants/assets_app.dart';
@@ -36,13 +37,13 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
-
   final _areaController = TextEditingController();
   final _streetAddressController = TextEditingController();
-
+  final Geocoding _geocoding = Geocoding();
 
   String? _locationMethod;
   String? _governorate;
+  String? _currentAddress;
 
   double? _latitude;
   double? _longitude;
@@ -59,6 +60,51 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
     _areaController.dispose();
     _streetAddressController.dispose();
     super.dispose();
+  }
+
+  // Reverse Geocoding: Convert coordinates into readable address
+  Future<String?> _getAddressFromCoordinates(
+      double latitude,
+      double longitude,
+      ) async {
+    try {
+      final placemarks = await _geocoding.placemarkFromCoordinates(
+        latitude,
+        longitude,
+      );
+
+      if (placemarks.isEmpty) return null;
+
+      final place = placemarks.first;
+
+      final addressParts = [
+        place.street,
+        place.subLocality,
+        place.locality,
+        place.subAdministrativeArea,
+        place.administrativeArea,
+        place.country,
+      ];
+
+      final uniqueParts = <String>[];
+
+      for (final part in addressParts) {
+        final value = part?.trim();
+
+        if (value != null &&
+            value.isNotEmpty &&
+            !uniqueParts.contains(value)) {
+          uniqueParts.add(value);
+        }
+      }
+
+      if (uniqueParts.isEmpty) return null;
+
+      return uniqueParts.join(', ');
+    } catch (e) {
+      debugPrint('Reverse geocoding error: $e');
+      return null;
+    }
   }
 
   // Get current GPS location
@@ -103,11 +149,18 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
         ),
       );
 
+      // Convert GPS coordinates into a readable address
+      final address = await _getAddressFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
       if (!mounted) return;
 
       setState(() {
         _latitude = position.latitude;
         _longitude = position.longitude;
+        _currentAddress = address;
         _locationMethod = 'gps';
 
         // Clear manual location when GPS is selected
@@ -154,9 +207,9 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
     setState(() {
       _locationMethod = 'manual';
 
-
       _latitude = null;
       _longitude = null;
+      _currentAddress = null;
     });
   }
 
@@ -285,7 +338,8 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
 
                       Text(
                         _locationMethod == 'gps'
-                            ? 'Location detected successfully.'
+                            ? (_currentAddress ??
+                            'Address unavailable. Coordinates saved.')
                             : 'Automatically detect your location using GPS.',
                         style: const TextStyle(
                           fontSize: 12,
@@ -293,20 +347,6 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
                           color: ColorsApp.greyColor,
                         ),
                       ),
-
-                      if (_locationMethod == 'gps' &&
-                          _latitude != null &&
-                          _longitude != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          'Lat: ${_latitude!.toStringAsFixed(5)}\n'
-                              'Long: ${_longitude!.toStringAsFixed(5)}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: ColorsApp.primaryColor,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
