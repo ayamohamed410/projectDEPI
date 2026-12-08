@@ -1,4 +1,3 @@
-import 'package:final_depi/features/customer_settings/widgets/settings_divider.dart';
 import 'package:final_depi/features/customer_settings/widgets/settings_section.dart';
 import 'package:final_depi/features/customer_settings/widgets/settings_switch.dart';
 import 'package:final_depi/features/customer_settings/widgets/settings_tile.dart';
@@ -34,16 +33,6 @@ class NotificationsSection extends StatelessWidget {
             trailing: SettingsSwitch(
               value: pushEnabled,
               onChanged: onPushChanged,
-            ),
-          ),
-          const SettingsDivider(),
-          SettingsTile(
-            icon: Icons.sms_outlined,
-            title: 'SMS Notifications',
-            subtitle: 'Important updates by text',
-            trailing: SettingsSwitch(
-              value: smsEnabled,
-              onChanged: onSmsChanged,
             ),
           ),
         ],

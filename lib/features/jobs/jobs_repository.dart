@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
 
 import 'job_model.dart';
 import 'parse_utils.dart';
@@ -126,8 +127,62 @@ class JobsRepository {
     return '#7H-${n.toString().padLeft(4, '0')}';
   }
 
+  // Future<void> confirmCompletion(String jobId) =>
+  //     _jobs.doc(jobId).update({'customerSigned': true});
+
+  Future<void> requestCompletionConfirmation(String jobId) =>
+      _jobs.doc(jobId).update({'completionRequested': true});
+
   Future<void> confirmCompletion(String jobId) =>
-      _jobs.doc(jobId).update({'customerSigned': true});
+      _db.runTransaction<void>((tx) async {
+        final jobRef = _jobs.doc(jobId);
+
+        // Read the job.
+        final jobSnapshot = await tx.get(jobRef);
+        final data = jobSnapshot.data();
+
+        if (data == null) {
+          throw StateError('Job not found');
+        }
+
+        // Make sure the job is waiting for customer confirmation.
+        if (data['status'] != JobStatus.inProgress ||
+            data['completionRequested'] != true ||
+            data['customerSigned'] == true) {
+          throw StateError('Job is not waiting for confirmation');
+        }
+
+        final techId = asString(data['technicianId']);
+
+        if (techId.isEmpty) {
+          throw StateError('Technician not found');
+        }
+
+        final techRef = _users.doc(techId);
+
+        final total =
+            asDouble(data['totalAmount']) ??
+            ((asDouble(data['baseAmount']) ?? 0) +
+                (asDouble(data['partsAmount']) ?? 0));
+
+        // Complete the job.
+        tx.update(jobRef, {
+          'status': JobStatus.completed,
+          'customerSigned': true,
+          'completionRequested': false,
+          'netPayout': total,
+          'closedAt': FieldValue.serverTimestamp(),
+          'statusHistory': FieldValue.arrayUnion([
+            {'status': JobStatus.completed, 'at': Timestamp.now()},
+          ]),
+        });
+
+        // Increment technician completed jobs count.
+        tx.update(techRef, {
+          'completedJobsCount': FieldValue.increment(1),
+          'lastCompletedJobId': jobId,
+        });
+      });
 
   /// Customer cancels (or technician declines). [cancellationFee] is the
 
@@ -144,55 +199,6 @@ class JobsRepository {
       {'status': JobStatus.cancelled, 'at': Timestamp.now()},
     ]),
   });
-
-  // Future<void> submitRating(
-  //   String jobId,
-  //   double rating, [
-  //   String? reviewText,
-  // ]) async {
-  //   final jobRef = _jobs.doc(jobId);
-  //   final data = (await jobRef.get()).data();
-  //   if (data == null) throw StateError('Job not found');
-  //   final oldRating = asDouble(data['rating']);
-  //   //************* M *****
-  //   if (oldRating != null) {
-  //     throw StateError('This job has already been rated.');
-  //   }
-  //   //
-  //   final techId = asString(data['technicianId']);
-
-  //   await jobRef.update({
-  //     'rating': rating,
-  //     'reviewText': (reviewText ?? '').trim(),
-  //   });
-
-  //   if (techId.isEmpty) return;
-  //   try {
-  //     await _db.runTransaction<void>((tx) async {
-  //       final techRef = _users.doc(techId);
-  //       final tech = (await tx.get(techRef)).data() ?? <String, dynamic>{};
-  //       final count = (asDouble(tech['reviewsCount']) ?? 0).toInt();
-  //       final avg = asDouble(tech['ratingAvg']) ?? 0;
-
-  //       int newCount;
-  //       double newAvg;
-  //       if (oldRating == null) {
-  //         newCount = count + 1;
-  //         newAvg = (avg * count + rating) / newCount;
-  //       } else if (count < 1) {
-  //         newCount = 1;
-  //         newAvg = rating;
-  //       } else {
-  //         newCount = count;
-  //         newAvg = (avg * count - oldRating + rating) / count;
-  //       }
-  //       tx.set(techRef, {
-  //         'ratingAvg': double.parse(newAvg.toStringAsFixed(2)),
-  //         'reviewsCount': newCount,
-  //       }, SetOptions(merge: true));
-  //     });
-  //   } on FirebaseException {}
-  // }
 
   Future<void> submitRating(
     String jobId,
@@ -317,11 +323,20 @@ class JobsRepository {
         }
       });
 
-  Future<void> reportIssue(String jobId, String reason) =>
-      _jobs.doc(jobId).update({
-        'issueReason': reason,
-        'issueReportedAt': FieldValue.serverTimestamp(),
-      });
+  // Future<void> reportIssue(String jobId, String reason) =>
+  //     _jobs.doc(jobId).update({
+  //       'issueReason': reason,
+  //       'issueReportedAt': FieldValue.serverTimestamp(),
+  //       'completionRequested': false,
+  //     });
+
+  Future<void> reportIssue(String jobId, String reason) async {
+    await _jobs.doc(jobId).update({
+      'issueReason': reason,
+      'issueReportedAt': FieldValue.serverTimestamp(),
+      'completionRequested': false,
+    });
+  }
 
   Stream<List<ChatMessage>> watchMessages(String jobId) => _messages(jobId)
       .orderBy('createdAt')

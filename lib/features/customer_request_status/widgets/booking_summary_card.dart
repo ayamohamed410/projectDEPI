@@ -62,7 +62,7 @@ class BookingSummaryCard extends StatelessWidget {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: const Text(
-                  'View Service Details',
+                  'Confirm Process & View Service Details >',
                   style: TextStyle(fontSize: 10, color: Color(0xFF0054D8)),
                 ),
               ),

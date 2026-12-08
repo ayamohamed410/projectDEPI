@@ -6,6 +6,7 @@ import 'package:final_depi/features/customer_request_status/bloc/request_status_
 import 'package:final_depi/features/jobs/jobs_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:final_depi/features/jobs/job_model.dart';
+import 'package:final_depi/features/customer_request_status/data/technician_status_repository.dart';
 
 class ChatHeader extends StatelessWidget {
   const ChatHeader({super.key, this.onBack, this.jobId, this.onSettingsTap});
@@ -107,64 +108,82 @@ class ChatHeader extends StatelessWidget {
                 );
               } else {
                 final technicianId = job.technicianId;
+                final storedName = job.technicianName.trim();
 
-                technicianContent = StreamBuilder<List<Map<String, dynamic>>>(
-                  stream: JobsRepository().watchTechnicians(),
-                  builder: (context, techniciansSnapshot) {
-                    if (techniciansSnapshot.hasError) {
-                      return const Text(
-                        'Unable to load technician',
-                        style: TextStyle(fontSize: 13),
-                      );
-                    }
-
-                    if (techniciansSnapshot.connectionState ==
-                        ConnectionState.waiting) {
-                      return const Text(
-                        'Loading technician...',
-                        style: TextStyle(fontSize: 13),
-                      );
-                    }
-
-                    final technicians = techniciansSnapshot.data ?? [];
-
-                    Map<String, dynamic>? technician;
-
-                    for (final item in technicians) {
-                      if (item['id'] == technicianId) {
-                        technician = item;
-                        break;
-                      }
-                    }
-
-                    final technicianName =
-                        technician?['name']?.toString() ?? 'Technician';
-
-                    return Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            technicianName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
+                if (storedName.isNotEmpty) {
+                  technicianContent = Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          storedName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(width: 5),
-                        const Icon(
-                          Icons.verified,
-                          size: 15,
-                          color: Color(0xFF1262E8),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              }
+                      ),
+                      const SizedBox(width: 5),
+                      const Icon(
+                        Icons.verified,
+                        size: 15,
+                        color: Color(0xFF1262E8),
+                      ),
+                    ],
+                  );
+                } else {
+                  technicianContent = FutureBuilder(
+                    future: TechnicianStatusRepository().fetchTechnicianById(
+                      technicianId,
+                    ),
+                    builder: (context, technicianSnapshot) {
+                      if (technicianSnapshot.connectionState ==
+                          ConnectionState.waiting) {
+                        return const Text(
+                          'Loading technician...',
+                          style: TextStyle(fontSize: 13),
+                        );
+                      }
 
+                      if (technicianSnapshot.hasError ||
+                          !technicianSnapshot.hasData) {
+                        return const Text(
+                          'Unable to load technician',
+                          style: TextStyle(fontSize: 13),
+                        );
+                      }
+
+                      final technicianName = technicianSnapshot.data!.name
+                          .trim();
+
+                      return Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              technicianName.isEmpty
+                                  ? 'Technician'
+                                  : technicianName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          const Icon(
+                            Icons.verified,
+                            size: 15,
+                            color: Color(0xFF1262E8),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                }
+              }
               return Column(
                 children: [
                   Container(

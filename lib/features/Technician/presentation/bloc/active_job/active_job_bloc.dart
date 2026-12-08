@@ -36,7 +36,10 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
 
   // ---------------------------------------------------------------- load
 
-  Future<void> _onLoad(LoadActiveJob event, Emitter<ActiveJobState> emit) async {
+  Future<void> _onLoad(
+    LoadActiveJob event,
+    Emitter<ActiveJobState> emit,
+  ) async {
     _requestedJobId = event.jobId;
     emit(state.copyWith(status: ActiveJobStatus.loading, clearError: true));
     try {
@@ -53,17 +56,18 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
         return;
       }
 
-      emit(state.copyWith(
-        status: ActiveJobStatus.loaded,
-        job: job,
-        minutesInProgress: _minutesOf(job),
-      ));
+      emit(
+        state.copyWith(
+          status: ActiveJobStatus.loaded,
+          job: job,
+          minutesInProgress: _minutesOf(job),
+        ),
+      );
 
       await _jobSubscription?.cancel();
-      _jobSubscription = _repository.watchJob(job.id).listen(
-            (updated) => add(JobUpdated(updated)),
-            onError: (_) {},
-          );
+      _jobSubscription = _repository
+          .watchJob(job.id)
+          .listen((updated) => add(JobUpdated(updated)), onError: (_) {});
 
       _timer?.cancel();
       _timer = Timer.periodic(
@@ -71,10 +75,12 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
         (_) => add(const TimerTicked()),
       );
     } catch (e) {
-      emit(state.copyWith(
-        status: ActiveJobStatus.error,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ActiveJobStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -88,11 +94,13 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
       emit(state.copyWith(status: ActiveJobStatus.empty));
       return;
     }
-    emit(state.copyWith(
-      status: ActiveJobStatus.loaded,
-      job: job,
-      minutesInProgress: _minutesOf(job),
-    ));
+    emit(
+      state.copyWith(
+        status: ActiveJobStatus.loaded,
+        job: job,
+        minutesInProgress: _minutesOf(job),
+      ),
+    );
   }
 
   void _onTimerTicked(TimerTicked event, Emitter<ActiveJobState> emit) {
@@ -123,9 +131,11 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
       return;
     }
     if (next == JobStatus.completed) {
-      emit(state.copyWith(
-        message: 'Use "Complete Service & Generate Receipt" to finish.',
-      ));
+      emit(
+        state.copyWith(
+          message: 'Use "Complete Service & Generate Receipt" to finish.',
+        ),
+      );
       return;
     }
 
@@ -134,10 +144,12 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
       await _repository.updateStatus(job.id, next);
       emit(state.copyWith(isUpdating: false));
     } catch (e) {
-      emit(state.copyWith(
-        isUpdating: false,
-        message: 'Could not update the status: $e',
-      ));
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          message: 'Could not update the status: $e',
+        ),
+      );
     }
   }
 
@@ -152,38 +164,72 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
 
     final dataUri = 'data:image/jpeg;base64,${base64Encode(event.bytes)}';
     if (dataUri.length > maxPhotoChars) {
-      emit(state.copyWith(
-        message: 'The photo is too large. Please take a smaller one.',
-      ));
+      emit(
+        state.copyWith(
+          message: 'The photo is too large. Please take a smaller one.',
+        ),
+      );
       return;
     }
 
-    emit(event.isBefore
-        ? state.copyWith(uploadingBefore: true)
-        : state.copyWith(uploadingAfter: true));
+    emit(
+      event.isBefore
+          ? state.copyWith(uploadingBefore: true)
+          : state.copyWith(uploadingAfter: true),
+    );
     try {
       await _repository.setPhotoUrl(
         job.id,
         before: event.isBefore,
         url: dataUri,
       );
-      emit(event.isBefore
-          ? state.copyWith(uploadingBefore: false)
-          : state.copyWith(uploadingAfter: false));
+      emit(
+        event.isBefore
+            ? state.copyWith(uploadingBefore: false)
+            : state.copyWith(uploadingAfter: false),
+      );
     } catch (e) {
-      emit(event.isBefore
-          ? state.copyWith(
-              uploadingBefore: false,
-              message: 'Could not save the photo: $e',
-            )
-          : state.copyWith(
-              uploadingAfter: false,
-              message: 'Could not save the photo: $e',
-            ));
+      emit(
+        event.isBefore
+            ? state.copyWith(
+                uploadingBefore: false,
+                message: 'Could not save the photo: $e',
+              )
+            : state.copyWith(
+                uploadingAfter: false,
+                message: 'Could not save the photo: $e',
+              ),
+      );
     }
   }
 
   // ------------------------------------------------------------ complete
+
+  // Future<void> _onComplete(
+  //   CompletePressed event,
+  //   Emitter<ActiveJobState> emit,
+  // ) async {
+  //   final job = state.job;
+  //   if (job == null || !state.canComplete) return;
+
+  //   // Never let the fee make the payout negative (e.g. total still 0).
+  //   final fee = job.totalAmount > platformFee ? platformFee : 0.0;
+
+  //   emit(state.copyWith(isCompleting: true));
+  //   try {
+  //     await _repository.completeJob(job.id, platformFee: fee);
+  //     emit(state.copyWith(
+  //       isCompleting: false,
+  //       completed: true,
+  //       message: 'Service completed. Receipt generated.',
+  //     ));
+  //   } catch (e) {
+  //     emit(state.copyWith(
+  //       isCompleting: false,
+  //       message: 'Could not complete the service: $e',
+  //     ));
+  //   }
+  // }
 
   Future<void> _onComplete(
     CompletePressed event,
@@ -192,22 +238,26 @@ class ActiveJobBloc extends Bloc<ActiveJobEvent, ActiveJobState> {
     final job = state.job;
     if (job == null || !state.canComplete) return;
 
-    // Never let the fee make the payout negative (e.g. total still 0).
-    final fee = job.totalAmount > platformFee ? platformFee : 0.0;
-
     emit(state.copyWith(isCompleting: true));
     try {
-      await _repository.completeJob(job.id, platformFee: fee);
-      emit(state.copyWith(
-        isCompleting: false,
-        completed: true,
-        message: 'Service completed. Receipt generated.',
-      ));
+      await _repository.requestCompletionConfirmation(job.id);
+
+      emit(
+        state.copyWith(
+          isCompleting: false,
+          message:
+              'Waiting for customer confirmation. '
+              'The job will remain in progress until the customer confirms completion. '
+              'If the customer reports an issue, the job will stay in progress until it is resolved.',
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isCompleting: false,
-        message: 'Could not complete the service: $e',
-      ));
+      emit(
+        state.copyWith(
+          isCompleting: false,
+          message: 'Could not request completion confirmation: $e',
+        ),
+      );
     }
   }
 

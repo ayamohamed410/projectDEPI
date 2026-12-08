@@ -8,7 +8,6 @@ import 'package:final_depi/features/rating_and_review/widget/photo_section.dart'
 import 'package:final_depi/features/rating_and_review/widget/provider_card.dart';
 import 'package:final_depi/features/rating_and_review/widget/rating_card.dart';
 import 'package:final_depi/features/rating_and_review/widget/submit_review_button.dart';
-import 'package:final_depi/features/rating_and_review/widget/trust_note.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:final_depi/features/jobs/jobs_repository.dart';
@@ -140,7 +139,12 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
       if (!mounted) return;
 
       _showMessage('Review submitted successfully.');
-      Navigator.maybePop(context);
+
+      if (widget.onHomeTap != null) {
+        widget.onHomeTap!();
+      }
+
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } on StateError {
       if (!mounted) return;
       _showMessage('You have already rated this service.');
@@ -233,6 +237,9 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                             : () {
                                 if (widget.onHomeTap != null) {
                                   widget.onHomeTap!();
+                                  Navigator.of(
+                                    context,
+                                  ).popUntil((route) => route.isFirst);
                                 } else {
                                   Navigator.popUntil(
                                     context,

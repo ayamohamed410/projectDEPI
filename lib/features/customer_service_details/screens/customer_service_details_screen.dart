@@ -7,9 +7,10 @@ import 'package:final_depi/features/customer_service_details/widgets/sections/se
 import 'package:final_depi/features/customer_service_details/widgets/sections/technical_section.dart';
 import 'package:final_depi/features/customer_settings/screens/customer_settings_screens.dart';
 import 'package:final_depi/features/jobs/job_model.dart';
+import 'package:final_depi/features/jobs/jobs_repository.dart';
 import 'package:flutter/material.dart';
 
-class CustomerServiceDetailsScreen extends StatelessWidget {
+class CustomerServiceDetailsScreen extends StatefulWidget {
   const CustomerServiceDetailsScreen({
     super.key,
     required this.job,
@@ -18,6 +19,132 @@ class CustomerServiceDetailsScreen extends StatelessWidget {
 
   final JobModel job;
   final VoidCallback? onHomeTap;
+
+  @override
+  State<CustomerServiceDetailsScreen> createState() =>
+      _CustomerServiceDetailsScreenState();
+}
+
+class _CustomerServiceDetailsScreenState
+    extends State<CustomerServiceDetailsScreen> {
+  bool _dialogOpen = false;
+  bool _handledCompletionRequest = false;
+
+  late final Stream<JobModel?> _jobStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _jobStream = JobsRepository().watchJob(widget.job.id);
+  }
+
+  void _showCompletionDialog(JobModel job) {
+    if (_dialogOpen || _handledCompletionRequest) return;
+
+    _dialogOpen = true;
+    _handledCompletionRequest = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+
+      final reasonController = TextEditingController();
+      var showIssueForm = false;
+
+      await showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                title: Text(
+                  showIssueForm ? 'Report a Problem' : 'Service Completion',
+                ),
+                content: showIssueForm
+                    ? TextField(
+                        controller: reasonController,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          hintText: 'Describe the problem...',
+                          border: OutlineInputBorder(),
+                        ),
+                      )
+                    : const Text('Has the technician completed the service?'),
+                actions: [
+                  if (!showIssueForm)
+                    TextButton(
+                      onPressed: () {
+                        setDialogState(() {
+                          showIssueForm = true;
+                        });
+                      },
+                      child: const Text('No, there is a problem'),
+                    ),
+                  if (showIssueForm)
+                    TextButton(
+                      onPressed: () {
+                        setDialogState(() {
+                          showIssueForm = false;
+                        });
+                      },
+                      child: const Text('Back'),
+                    ),
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (showIssueForm) {
+                        final reason = reasonController.text.trim();
+
+                        if (reason.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Please describe the problem.'),
+                            ),
+                          );
+                          return;
+                        }
+
+                        try {
+                          await JobsRepository().reportIssue(job.id, reason);
+
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext);
+                          }
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Could not report issue: $e'),
+                            ),
+                          );
+                        }
+                      } else {
+                        try {
+                          await JobsRepository().confirmCompletion(job.id);
+
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext);
+                          }
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Could not confirm completion: $e'),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    child: Text(showIssueForm ? 'Submit' : 'Yes, completed'),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+
+      reasonController.dispose();
+      _dialogOpen = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,21 +195,38 @@ class CustomerServiceDetailsScreen extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            BookingReferenceSection(job: job),
-            const SizedBox(height: 12),
-            TechnicianSection(job: job),
-            const SizedBox(height: 12),
-            ScopeDiagnosisSection(job: job),
-            const SizedBox(height: 12),
-            JobVisualEvidenceSection(job: job),
-            const SizedBox(height: 12),
-            ServiceTimelineSection(job: job),
-            const SizedBox(height: 16),
-            CustomerActionsSection(job: job, onHomeTap: onHomeTap),
-          ],
+        child: StreamBuilder<JobModel?>(
+          stream: _jobStream,
+          initialData: widget.job,
+          builder: (context, snapshot) {
+            final currentJob = snapshot.data ?? widget.job;
+
+            if (currentJob.completionRequested) {
+              _showCompletionDialog(currentJob);
+            } else {
+              _handledCompletionRequest = false;
+            }
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                BookingReferenceSection(job: currentJob),
+                const SizedBox(height: 12),
+                TechnicianSection(job: currentJob),
+                const SizedBox(height: 12),
+                ScopeDiagnosisSection(job: currentJob),
+                const SizedBox(height: 12),
+                JobVisualEvidenceSection(job: currentJob),
+                const SizedBox(height: 12),
+                ServiceTimelineSection(job: currentJob),
+                const SizedBox(height: 16),
+                CustomerActionsSection(
+                  job: currentJob,
+                  onHomeTap: widget.onHomeTap,
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

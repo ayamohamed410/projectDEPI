@@ -1,6 +1,5 @@
 import 'parse_utils.dart';
 
-
 class JobStatus {
   JobStatus._();
 
@@ -13,10 +12,7 @@ class JobStatus {
   static const cancelled = 'cancelled';
   static const disputed = 'disputed';
 
-
-
   static const active = [accepted, onWay, arrived, inProgress];
-
 
   static const flow = [accepted, onWay, arrived, inProgress, completed];
 
@@ -27,7 +23,6 @@ class JobStatus {
     return flow[i + 1];
   }
 }
-
 
 class JobPart {
   final String name;
@@ -43,20 +38,19 @@ class JobPart {
   });
 
   factory JobPart.fromMap(Map<String, dynamic> m) => JobPart(
-        name: asString(m['name']),
-        qty: (asDouble(m['qty']) ?? 1).toInt(),
-        price: asDouble(m['price']) ?? 0,
-        note: m['note'] as String?,
-      );
+    name: asString(m['name']),
+    qty: (asDouble(m['qty']) ?? 1).toInt(),
+    price: asDouble(m['price']) ?? 0,
+    note: m['note'] as String?,
+  );
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'qty': qty,
-        'price': price,
-        if (note != null) 'note': note,
-      };
+    'name': name,
+    'qty': qty,
+    'price': price,
+    if (note != null) 'note': note,
+  };
 }
-
 
 class StatusEvent {
   final String status;
@@ -91,6 +85,8 @@ class JobModel {
   final double totalAmount;
   final double netPayout;
   final bool customerSigned;
+  final bool completionRequested;
+  final String? issueReason;
   final double? rating;
   final String? reviewText;
   final double? cancellationFee;
@@ -121,6 +117,8 @@ class JobModel {
     this.totalAmount = 0,
     this.netPayout = 0,
     this.customerSigned = false,
+    this.completionRequested = false,
+    this.issueReason,
     this.rating,
     this.reviewText,
     this.cancellationFee,
@@ -146,9 +144,7 @@ class JobModel {
       diagnosisTitle: asString(m['diagnosisTitle']),
       problemDescription: asString(m['problemDescription']),
 
-  
-
-            status: asString(m['status'], JobStatus.pending).trim(),
+      status: asString(m['status'], JobStatus.pending).trim(),
       statusHistory: ((m['statusHistory'] as List?) ?? const [])
           .whereType<Map>()
           .map((e) => StatusEvent.fromMap(Map<String, dynamic>.from(e)))
@@ -164,6 +160,8 @@ class JobModel {
       totalAmount: asDouble(m['totalAmount']) ?? (base + partsAmount),
       netPayout: asDouble(m['netPayout']) ?? 0,
       customerSigned: asBool(m['customerSigned']),
+      completionRequested: asBool(m['completionRequested']),
+      issueReason: m['issueReason'] as String?,
       rating: asDouble(m['rating']),
       reviewText: m['reviewText'] as String?,
       cancellationFee: asDouble(m['cancellationFee']),
@@ -206,12 +204,12 @@ class ChatMessage {
   });
 
   factory ChatMessage.fromMap(String id, Map<String, dynamic> m) => ChatMessage(
-        id: id,
-        senderId: asString(m['senderId']),
-        text: asString(m['text']),
-        imageUrl: m['imageUrl'] as String?,
-        // A just-sent message has no server timestamp yet; show it as "now".
-        createdAt: asDate(m['createdAt']) ?? DateTime.now(),
-        readAt: asDate(m['readAt']),
-      );
+    id: id,
+    senderId: asString(m['senderId']),
+    text: asString(m['text']),
+    imageUrl: m['imageUrl'] as String?,
+    // A just-sent message has no server timestamp yet; show it as "now".
+    createdAt: asDate(m['createdAt']) ?? DateTime.now(),
+    readAt: asDate(m['readAt']),
+  );
 }
