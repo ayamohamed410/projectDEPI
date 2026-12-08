@@ -13,6 +13,7 @@ import '../bloc/active_job/active_job_bloc.dart';
 import '../bloc/active_job/active_job_event.dart';
 import '../widgets/container.dart';
 import '../widgets/custom_card_container.dart';
+import '../widgets/profile_avatar_button.dart';
 import '../widgets/timelinestep.dart';
 import 'TechnicianChat .dart';
 
@@ -82,16 +83,7 @@ class _ActiveJobView extends StatelessWidget {
             fontSize: 18,
           ),
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16.0),
-            child: CircleAvatar(
-              radius: 18,
-              backgroundColor: Colors.black,
-              child: Icon(Icons.person, color: Colors.white, size: 20),
-            ),
-          ),
-        ],
+        actions: const [ProfileAvatarButton()],
       ),
       body: BlocConsumer<ActiveJobBloc, ActiveJobState>(
         listenWhen: (p, c) =>
@@ -361,14 +353,19 @@ class _ActiveJobBody extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'MANUAL STATUS PROGRESSION',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey,
+              const Expanded(
+                child: Text(
+                  'MANUAL STATUS PROGRESSION',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               buildCustomContainer(
                 cardColor: AppColors.bluenewcontainer,
                 child: const Text(
@@ -422,7 +419,15 @@ class _ActiveJobBody extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Service Timeline', style: AppTextStyles.sectionHeader),
+              const Expanded(
+                child: Text(
+                  'Service Timeline',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.sectionHeader,
+                ),
+              ),
+              const SizedBox(width: 8),
               buildCustomContainer(
                 cardColor: AppColors.bluenewcontainer,
                 child: Text(

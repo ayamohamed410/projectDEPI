@@ -79,11 +79,15 @@ class TechnicianCardWidget extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                        Flexible(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -148,32 +152,56 @@ class TechnicianCardWidget extends StatelessWidget {
                             fontSize: 11,
                           ),
                         ),
-                        Text(
-                          reviewsCount == '—'
-                              ? ' (No ratings yet)'
-                              : ' ($reviewsCount)',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey,
+                        Flexible(
+                          child: Text(
+                            reviewsCount == '—'
+                                ? ' (No ratings yet)'
+                                : ' ($reviewsCount)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const Text('•', style: TextStyle(color: Colors.grey)),
-                        const SizedBox(width: 8),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
                         const Icon(
                           Icons.navigation,
                           size: 12,
                           color: Color(0xFF1D4ED8),
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          distance == 'Not provided'
-                              ? 'Location unavailable'
-                              : '$distance ($eta)',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF1D4ED8),
-                            fontWeight: FontWeight.w500,
+                        Expanded(
+                          child: Tooltip(
+                            message: distance == 'Not provided'
+                                ? 'Location unavailable'
+                                : eta.isNotEmpty &&
+                                        eta != 'Not provided' &&
+                                        eta != 'Travel time not available'
+                                    ? '$distance ($eta)'
+                                    : distance,
+                            child: Text(
+                              distance == 'Not provided'
+                                  ? 'Location unavailable'
+                                  : eta.isNotEmpty &&
+                                          eta != 'Not provided' &&
+                                          eta != 'Travel time not available'
+                                      ? '$distance ($eta)'
+                                      : distance,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: false,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF1D4ED8),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -182,68 +210,6 @@ class TechnicianCardWidget extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8F9FD),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Starting Price',
-                      style: TextStyle(fontSize: 10, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Text(
-                          price,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                        Text(
-                          price == 'Ask for quote' ? '' : ' visit & labor',
-                          style: TextStyle(fontSize: 10, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.access_time, size: 12, color: statusColor),
-                      const SizedBox(width: 4),
-                      Text(
-                        statusText,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: statusColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
           ),
           const SizedBox(height: 12),
           SizedBox(

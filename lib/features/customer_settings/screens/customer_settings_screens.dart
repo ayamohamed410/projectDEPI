@@ -59,10 +59,13 @@ class _CustomerSettingsScreenState extends State<CustomerSettingsScreen> {
     final address = addressData is Map
         ? Map<String, dynamic>.from(addressData)
         : <String, dynamic>{};
+    // Older accounts may not have address.area; keep the profile location visible.
+    address['area'] ??= snapshot?.data()?['area'];
 
     await showEditAddressDialog(
       context: context,
       initialAddress: address,
+      initialGovernorate: snapshot?.data()?['governorate']?.toString() ?? '',
       onSaved: () {
         setState(_loadCustomerData);
       },

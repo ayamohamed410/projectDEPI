@@ -206,16 +206,20 @@ class _JobsHistoryViewState extends State<JobsHistoryView> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  'Jobs History',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),
+                const Flexible(
+                  child: Text(
+                    'Jobs History',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),
+                  ),
                 ),
               ],
             ),
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.only(right: 12),
             child: Row(
               children: [
                 buildCustomContainer(

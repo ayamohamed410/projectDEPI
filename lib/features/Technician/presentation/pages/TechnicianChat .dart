@@ -14,6 +14,7 @@ import '/core/theme/app_styles.dart';
 import '../../../jobs/job_model.dart';
 import '../../../jobs/jobs_repository.dart';
 import '../widgets/container.dart';
+import '../widgets/profile_avatar_button.dart';
 
 class TechnicianChat extends StatelessWidget {
   final String? jobId;
@@ -410,16 +411,7 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                   fontSize: 18,
                 ),
               ),
-            actions: const [
-              Padding(
-                padding: EdgeInsets.only(right: 16.0),
-                child: CircleAvatar(
-                  radius: 18,
-                  backgroundColor: Colors.black,
-                  child: Icon(Icons.person, color: Colors.white, size: 20),
-                ),
-              ),
-            ],
+            actions: const [ProfileAvatarButton()],
           ),
           body: Column(
             children: [
@@ -514,12 +506,16 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                                       children: [
                                         Row(
                                           children: [
-                                            Text(
-                                              job.requestNumber,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 14,
-                                                color: Colors.black87,
+                                            Flexible(
+                                              child: Text(
+                                                job.requestNumber,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 14,
+                                                  color: Colors.black87,
+                                                ),
                                               ),
                                             ),
                                             const SizedBox(width: 6),
@@ -532,14 +528,18 @@ class _TechnicianChatViewState extends State<_TechnicianChatView> {
                                               ),
                                             ),
                                             const SizedBox(width: 6),
-                                            Text(
-                                              job.status
-                                                  .replaceAll('_', ' ')
-                                                  .toUpperCase(),
-                                              style: const TextStyle(
-                                                color: Colors.blue,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w500,
+                                            Flexible(
+                                              child: Text(
+                                                job.status
+                                                    .replaceAll('_', ' ')
+                                                    .toUpperCase(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Colors.blue,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
                                               ),
                                             ),
                                           ],

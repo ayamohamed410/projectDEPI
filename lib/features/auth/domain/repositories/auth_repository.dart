@@ -1,3 +1,4 @@
+
 import '../entities/user_entity.dart';
 
 abstract class AuthRepository {
@@ -11,6 +12,12 @@ abstract class AuthRepository {
     required String email,
     required String phone,
     required String password,
+    String? governorate,
+    String? area,
+    String? streetAddress,
+    double? latitude,
+    double? longitude,
+    String? locationMethod,
   });
 
   Future<UserEntity> signUpTechnician({
@@ -21,7 +28,15 @@ abstract class AuthRepository {
     required String specialization,
     required String experience,
     required double hourlyRate,
+    String? governorate,
+    String? area,
+    String? streetAddress,
+    double? latitude,
+    double? longitude,
+    String? locationMethod,
   });
+
   Future<UserEntity> signInWithGoogle();
+
   Future<void> logout();
 }

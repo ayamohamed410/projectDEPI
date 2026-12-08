@@ -13,14 +13,21 @@ import '../widgets/custom_bottom_nav.dart';
 /// Keeps the four primary customer tabs alive and shows one persistent navbar.
 /// Detail screens (e.g. AI diagnosis and technician lists) are normal routes.
 class CustomerShell extends StatefulWidget {
-  const CustomerShell({super.key});
+  const CustomerShell({super.key, this.initialIndex = 0});
+
+  final int initialIndex;
+
+  /// Selects a tab on the existing shell rather than creating another shell.
+  static void selectTab(BuildContext shellDescendantContext, int index) {
+    shellDescendantContext.findAncestorStateOfType<_CustomerShellState>()?._select(index);
+  }
 
   @override
   State<CustomerShell> createState() => _CustomerShellState();
 }
 
 class _CustomerShellState extends State<CustomerShell> {
-  int _index = 0;
+  late int _index = widget.initialIndex;
 
   void _select(int index) {
     if (index == _index) return;
@@ -45,7 +52,10 @@ class _CustomerShellState extends State<CustomerShell> {
               create: (_) =>
                   RequestStatusBloc(JobsRepository())
                     ..add(const LoadLatestRequest()),
-              child: RequestStatusScreen(onBack: () => _select(0)),
+              child: RequestStatusScreen(
+                onBack: () => _select(0),
+                onHomeTap: () => _select(0),
+              ),
             ),
             //*************************
             CustomerChatScreen(onBack: () => _select(0)),

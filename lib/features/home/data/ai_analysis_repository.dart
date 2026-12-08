@@ -6,7 +6,7 @@ class AiAnalysisException implements Exception {
 }
 
 abstract class AiAnalysisRepository {
-  Future<AiReport> analyze({required String category, required String summary,
+  Future<AiReport> analyze({required String summary,
     required String description, String location, List<String> imagePaths});
 }
 
@@ -14,13 +14,26 @@ abstract class AiAnalysisRepository {
 /// These outputs are illustrative, NOT Gemini diagnoses or verified prices.
 class DemoAiAnalysisRepository implements AiAnalysisRepository {
   @override
-  Future<AiReport> analyze({required String category, required String summary,
+  Future<AiReport> analyze({required String summary,
     required String description, String location = '', List<String> imagePaths = const []}) async {
     await Future<void>.delayed(const Duration(milliseconds: 700));
     final text = '$summary $description'.toLowerCase();
-    final plumbing = category == 'Plumbing' || text.contains('leak') || text.contains('pipe');
-    final electrical = category == 'Electrical';
-    final trade = plumbing ? 'Plumber' : electrical ? 'Electrician' : category == 'HVAC' ? 'HVAC Technician' : 'Home Maintenance Technician';
+    // Demo only: a simple keyword example, not a Gemini analysis.
+    final plumbing = text.contains('leak') || text.contains('pipe') || text.contains('water');
+    final electrical = text.contains('wire') || text.contains('electric') || text.contains('power');
+    final hvac = text.contains('ac ') || text.contains('air condition') || text.contains('cooling');
+    final painting = text.contains('paint') || text.contains('wall color');
+    final carpentry = text.contains('wood') || text.contains('door') || text.contains('carpenter');
+    final category = plumbing ? 'Plumbing' : electrical ? 'Electrical'
+        : hvac ? 'HVAC' : painting ? 'Painting' : carpentry ? 'Carpentry' : 'Appliances';
+    final trade = switch (category) {
+      'Plumbing' => 'Plumber',
+      'Electrical' => 'Electrician',
+      'HVAC' => 'HVAC Technician',
+      'Painting' => 'Painter',
+      'Carpentry' => 'Carpenter',
+      _ => 'Appliance Repair Technician',
+    };
     return AiReport(
       title: plumbing ? 'Possible plumbing leak' : 'Possible $category issue',
       summary: 'Demo assessment based on your description: $summary. A qualified $trade must inspect the problem to confirm the cause.',

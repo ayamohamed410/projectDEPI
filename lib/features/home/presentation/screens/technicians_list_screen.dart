@@ -8,6 +8,7 @@ import 'package:final_depi/features/customer_request_status/screens/request_stat
 import '../../data/technicians_repository.dart';
 import '../../logic/technicians_bloc.dart';
 import '../widgets/technician_card_widget.dart';
+import '../widgets/ai_flow_bottom_nav.dart';
 
 class TechniciansListScreen extends StatelessWidget {
   const TechniciansListScreen({
@@ -16,23 +17,29 @@ class TechniciansListScreen extends StatelessWidget {
     this.diagnosisTitle,
     this.problemDescription = '',
     this.serviceLocation = '',
+    this.onTabSelected,
   });
   final String category;
   final String? diagnosisTitle;
   final String problemDescription;
   final String serviceLocation;
+  final ValueChanged<int>? onTabSelected;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => TechniciansBloc(
-        FirestoreTechniciansRepository(FirebaseFirestore.instance),
+        FirestoreTechniciansRepository(
+          FirebaseFirestore.instance,
+          serviceLocation: serviceLocation,
+        ),
       )..add(LoadTechnicians(category)),
       child: _TechniciansContent(
         category: category,
         diagnosisTitle: diagnosisTitle,
         problemDescription: problemDescription,
         serviceLocation: serviceLocation,
+        onTabSelected: onTabSelected,
       ),
     );
   }
@@ -44,16 +51,19 @@ class _TechniciansContent extends StatelessWidget {
     required this.diagnosisTitle,
     required this.problemDescription,
     required this.serviceLocation,
+    required this.onTabSelected,
   });
   final String category;
   final String? diagnosisTitle;
   final String problemDescription;
   final String serviceLocation;
+  final ValueChanged<int>? onTabSelected;
   static const navy = Color(0xFF0F172A);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: AiFlowBottomNav(onTabSelected: onTabSelected),
       backgroundColor: const Color(0xFFF8F9FD),
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -62,13 +72,22 @@ class _TechniciansContent extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Book Service', style: TextStyle(
-            color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 18)),
+        title: const Text(
+          'Book Service',
+          style: TextStyle(
+            color: Colors.black87,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 12),
-            child: CircleAvatar(radius: 16, backgroundColor: Colors.black,
-              child: Icon(Icons.person, color: Colors.white, size: 18)),
+            child: CircleAvatar(
+              radius: 16,
+              backgroundColor: Colors.black,
+              child: Icon(Icons.person, color: Colors.white, size: 18),
+            ),
           ),
         ],
       ),
@@ -76,33 +95,45 @@ class _TechniciansContent extends StatelessWidget {
         onRefresh: () async {
           final bloc = context.read<TechniciansBloc>();
           bloc.add(LoadTechnicians(category));
-          await bloc.stream.firstWhere((state) =>
-              state is TechniciansLoaded || state is TechniciansFailure);
+          await bloc.stream.firstWhere(
+            (state) =>
+                state is TechniciansLoaded || state is TechniciansFailure,
+          );
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
-            const Text('Available Technicians', style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.bold, color: navy)),
+            const Text(
+              'Available Technicians',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: navy,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text('Specialty: $category · Firebase results',
-                style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            Text(
+              'Specialty: $category',
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
             const SizedBox(height: 14),
-            // Ratings and GPS aren't stored in the current registration schema.
-            // Do not show fake sorting behavior as if it were real.
-            const Wrap(spacing: 8, runSpacing: 8, children: [
-              Chip(label: Text('Recommended (name order)'),
-                  backgroundColor: Color(0xFFE8EEFD)),
-              Tooltip(message: 'Requires real rating data',
-                  child: Chip(label: Text('Highest Rated · soon'))),
-              Tooltip(message: 'Requires location coordinates',
-                  child: Chip(label: Text('Nearest · soon'))),
-            ]),
+            const Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(
+                  label: Text('Matching specialty & governorate'),
+                  backgroundColor: Color(0xFFE8EEFD),
+                ),
+                Chip(label: Text('Same area first')),
+              ],
+            ),
             const SizedBox(height: 14),
             BlocBuilder<TechniciansBloc, TechniciansState>(
               builder: (context, state) {
-                if (state is TechniciansLoading || state is TechniciansInitial) {
+                if (state is TechniciansLoading ||
+                    state is TechniciansInitial) {
                   return const Padding(
                     padding: EdgeInsets.all(36),
                     child: Center(child: CircularProgressIndicator()),
@@ -110,37 +141,57 @@ class _TechniciansContent extends StatelessWidget {
                 }
                 if (state is TechniciansFailure) {
                   return _message(
-                    context, Icons.wifi_off_outlined, state.message,
+                    context,
+                    Icons.wifi_off_outlined,
+                    state.message,
                     showRetry: true,
                   );
                 }
                 if (state is TechniciansLoaded) {
                   if (state.technicians.isEmpty) {
-                    return _message(context, Icons.person_search_outlined,
-                        'No registered technicians found for $category yet.');
+                    return _message(
+                      context,
+                      Icons.person_search_outlined,
+                      'No technicians match this specialty and service governorate yet. '
+                      'Check that the technician public profiles include governorate and area.',
+                    );
                   }
-                  return Column(children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('${state.technicians.length} registered technician(s)',
-                          style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                    ),
-                    const SizedBox(height: 10),
-                    ...state.technicians.map((tech) => TechnicianCardWidget(
-                      name: tech.name,
-                      role: tech.specialization,
-                      experience: tech.experience,
-                      rating: '—',
-                      reviewsCount: '—',
-                      distance: 'Not provided',
-                      eta: 'Not provided',
-                      price: 'Ask for quote',
-                      statusText: 'Availability unknown',
-                      statusColor: const Color(0xFF64748B),
-                      isElite: false,
-                      onViewProfile: () => _confirmAndBook(context, tech),
-                    )),
-                  ]);
+                  return Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '${state.technicians.length} matching technician(s)',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      ...state.technicians.map(
+                        (tech) => TechnicianCardWidget(
+                          name: tech.name,
+                          role: tech.specialization,
+                          experience: tech.experience,
+                          rating: '—',
+                          reviewsCount: '—',
+                          distance: tech.sameCustomerArea
+                              ? 'Same area'
+                              : ((tech.area?.trim().isNotEmpty ?? false)
+                                    ? '${tech.area}, ${tech.governorate ?? ''}'
+                                    : (tech.governorate ??
+                                          'Area not specified')),
+                          eta: 'Travel time not available',
+                          price: 'Ask for quote',
+                          statusText: 'Availability unknown',
+                          statusColor: const Color(0xFF64748B),
+                          isElite: false,
+                          onViewProfile: () => _confirmAndBook(context, tech),
+                        ),
+                      ),
+                    ],
+                  );
                 }
                 return const SizedBox.shrink();
               },
@@ -153,7 +204,10 @@ class _TechniciansContent extends StatelessWidget {
 
   /// A request is created only after the customer confirms a technician.
   /// Navigate only after Firestore confirms the write.
-  Future<void> _confirmAndBook(BuildContext context, TechnicianInfo tech) async {
+  Future<void> _confirmAndBook(
+    BuildContext context,
+    TechnicianInfo tech,
+  ) async {
     bool submitting = false;
     String? bookingError;
     await showDialog<void>(
@@ -188,44 +242,48 @@ class _TechniciansContent extends StatelessWidget {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: submitting ? null : () async {
-                setDialogState(() {
-                  submitting = true;
-                  bookingError = null;
-                });
-                try {
-                  final jobs = JobsRepository();
-                  final jobId = await jobs.createBooking(
-                    technicianId: tech.id,
-                    technicianName: tech.name,
-                    technicianSpecialization: tech.specialization,
-                    technicianExperience: tech.experience,
-                    customerArea: serviceLocation.trim(),
-                    diagnosisTitle: diagnosisTitle?.trim().isNotEmpty == true
-                        ? diagnosisTitle!.trim()
-                        : '$category service request',
-                    problemDescription: problemDescription,
-                  );
-                  if (!dialogContext.mounted) return;
-                  Navigator.of(dialogContext).pop();
-                  if (!context.mounted) return;
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => BlocProvider<RequestStatusBloc>(
-                        create: (_) => RequestStatusBloc(jobs)
-                          ..add(LoadRequestById(jobId)),
-                        child: const RequestStatusScreen(),
-                      ),
-                    ),
-                  );
-                } catch (error) {
-                  if (!dialogContext.mounted) return;
-                  setDialogState(() {
-                    submitting = false;
-                    bookingError = _bookingErrorMessage(error);
-                  });
-                }
-              },
+              onPressed: submitting
+                  ? null
+                  : () async {
+                      setDialogState(() {
+                        submitting = true;
+                        bookingError = null;
+                      });
+                      try {
+                        final jobs = JobsRepository();
+                        final jobId = await jobs.createBooking(
+                          technicianId: tech.id,
+                          technicianName: tech.name,
+                          technicianSpecialization: tech.specialization,
+                          technicianExperience: tech.experience,
+                          customerArea: serviceLocation.trim(),
+                          diagnosisTitle:
+                              diagnosisTitle?.trim().isNotEmpty == true
+                              ? diagnosisTitle!.trim()
+                              : '$category service request',
+                          problemDescription: problemDescription,
+                        );
+                        if (!dialogContext.mounted) return;
+                        Navigator.of(dialogContext).pop();
+                        if (!context.mounted) return;
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => BlocProvider<RequestStatusBloc>(
+                              create: (_) =>
+                                  RequestStatusBloc(jobs)
+                                    ..add(LoadRequestById(jobId)),
+                              child: const RequestStatusScreen(),
+                            ),
+                          ),
+                        );
+                      } catch (error) {
+                        if (!dialogContext.mounted) return;
+                        setDialogState(() {
+                          submitting = false;
+                          bookingError = _bookingErrorMessage(error);
+                        });
+                      }
+                    },
               child: submitting
                   ? const SizedBox(
                       height: 18,
@@ -260,23 +318,35 @@ class _TechniciansContent extends StatelessWidget {
     return 'Could not create the booking. Please try again.';
   }
 
-  Widget _message(BuildContext context, IconData icon, String text,
-      {bool showRetry = false}) {
+  Widget _message(
+    BuildContext context,
+    IconData icon,
+    String text, {
+    bool showRetry = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 12),
-      child: Column(children: [
-        Icon(icon, color: Colors.blueGrey, size: 42),
-        const SizedBox(height: 12),
-        Text(text, textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.blueGrey)),
-        if (showRetry) ...[
+      child: Column(
+        children: [
+          Icon(icon, color: Colors.blueGrey, size: 42),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => context.read<TechniciansBloc>().add(LoadTechnicians(category)),
-            icon: const Icon(Icons.refresh), label: const Text('Retry'),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.blueGrey),
           ),
+          if (showRetry) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => context.read<TechniciansBloc>().add(
+                LoadTechnicians(category),
+              ),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }

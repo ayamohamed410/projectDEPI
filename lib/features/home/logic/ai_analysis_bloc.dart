@@ -17,10 +17,10 @@ class AiReport {
 
 abstract class AiAnalysisEvent { const AiAnalysisEvent(); }
 class AnalyzeProblem extends AiAnalysisEvent {
-  final String category, summary, description;
+  final String summary, description;
   final String location;
   final List<String> imagePaths;
-  const AnalyzeProblem({required this.category, required this.summary, required this.description,
+  const AnalyzeProblem({required this.summary, required this.description,
     this.location = '', this.imagePaths = const []});
 }
 class ResetAnalysis extends AiAnalysisEvent { const ResetAnalysis(); }
@@ -48,7 +48,6 @@ class AiAnalysisBloc extends Bloc<AiAnalysisEvent, AiAnalysisState> {
       emit(const AiLoading());
       try {
         final result = await repository.analyze(
-          category: event.category,
           summary: event.summary.trim(),
           description: event.description.trim(),
           location: event.location.trim(),

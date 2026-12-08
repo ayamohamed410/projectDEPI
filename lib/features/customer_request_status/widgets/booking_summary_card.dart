@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 class BookingSummaryCard extends StatelessWidget {
   final JobModel job;
 
-  const BookingSummaryCard({super.key, required this.job});
+  final VoidCallback? onHomeTap;
+
+  const BookingSummaryCard({super.key, required this.job, this.onHomeTap});
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +49,10 @@ class BookingSummaryCard extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          CustomerServiceDetailsScreen(job: job),
+                      builder: (context) => CustomerServiceDetailsScreen(
+                        job: job,
+                        onHomeTap: onHomeTap,
+                      ),
                     ),
                   );
                 },
@@ -58,7 +62,7 @@ class BookingSummaryCard extends StatelessWidget {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: const Text(
-                  'View Service Details',
+                  'Confirm Process & View Service Details >',
                   style: TextStyle(fontSize: 10, color: Color(0xFF0054D8)),
                 ),
               ),

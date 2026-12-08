@@ -7,27 +7,29 @@ import 'package:image_picker/image_picker.dart';
 import '../../data/firebase_ai_analysis_repository.dart';
 import '../../logic/ai_analysis_bloc.dart';
 import '../widgets/step_indicator_header.dart';
+import '../widgets/ai_flow_bottom_nav.dart';
 import 'ai_result_screen.dart';
 
-/// Screen 8: images and text are sent to the secure Firebase Function.
+/// Screen 8: issue text and photos are sent through Firebase AI Logic.
 class DescribeProblemScreen extends StatelessWidget {
-  const DescribeProblemScreen({super.key, this.initialCategory = 'Plumbing'});
+  const DescribeProblemScreen({super.key, this.onTabSelected});
 
-  final String initialCategory;
+  /// Passed by Customer Home so tab switching preserves the existing shell.
+  final ValueChanged<int>? onTabSelected;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<AiAnalysisBloc>(
       create: (_) => AiAnalysisBloc(FirebaseAiAnalysisRepository()),
-      child: _ProblemForm(initialCategory: initialCategory),
+      child: _ProblemForm(onTabSelected: onTabSelected),
     );
   }
 }
 
 class _ProblemForm extends StatefulWidget {
-  const _ProblemForm({required this.initialCategory});
+  const _ProblemForm({this.onTabSelected});
 
-  final String initialCategory;
+  final ValueChanged<int>? onTabSelected;
 
   @override
   State<_ProblemForm> createState() => _ProblemFormState();
@@ -43,13 +45,11 @@ class _ProblemFormState extends State<_ProblemForm> {
   final _location = TextEditingController();
   final _picker = ImagePicker();
   final List<XFile> _photos = [];
-  String _category = 'Plumbing';
   bool _selectingPhoto = false;
 
   @override
   void initState() {
     super.initState();
-    _category = widget.initialCategory;
     _description.addListener(_refreshCharacterCount);
   }
 
@@ -135,7 +135,7 @@ class _ProblemFormState extends State<_ProblemForm> {
           );
         } else if (state is AiSuccess) {
           Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => AiResultScreen(report: state.report),
+            builder: (_) => AiResultScreen(report: state.report, onTabSelected: widget.onTabSelected),
           ));
         }
       },
@@ -160,6 +160,7 @@ class _ProblemFormState extends State<_ProblemForm> {
               }),
             ],
           ),
+          bottomNavigationBar: AiFlowBottomNav(onTabSelected: widget.onTabSelected),
           body: Form(
             key: _form,
             child: ListView(
@@ -167,27 +168,9 @@ class _ProblemFormState extends State<_ProblemForm> {
               children: [
                 const StepIndicatorHeader(),
                 const SizedBox(height: 22),
-                _sectionLabel('Service Category', trailing: 'Select primary domain'),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: ['Plumbing', 'Electrical', 'HVAC', 'Painting', 'Carpentry', 'Appliances']
-                        .map((category) => Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text(category),
-                                selected: _category == category,
-                                onSelected: loading ? null : (_) => setState(() => _category = category),
-                                selectedColor: _navy,
-                                labelStyle: TextStyle(
-                                  fontSize: 12,
-                                  color: _category == category ? Colors.white : _navy,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ))
-                        .toList(),
-                  ),
+                const Text(
+                  'Describe your issue below. AI will automatically choose the right service category.',
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
                 ),
                 const SizedBox(height: 18),
                 _sectionLabel('Problem Summary'),
@@ -282,7 +265,7 @@ class _ProblemFormState extends State<_ProblemForm> {
                 TextFormField(
                   controller: _location,
                   enabled: !loading,
-                  decoration: _input('Enter your service address (optional)').copyWith(
+                  decoration: _input('Enter your service address').copyWith(
                     prefixIcon: const Icon(Icons.location_on_outlined, color: _blue),
                   ),
                 ),
@@ -294,7 +277,6 @@ class _ProblemFormState extends State<_ProblemForm> {
                       if (!_form.currentState!.validate()) return;
                       FocusScope.of(context).unfocus();
                       context.read<AiAnalysisBloc>().add(AnalyzeProblem(
-                        category: _category,
                         summary: _summary.text,
                         description: _description.text,
                         location: _location.text,
