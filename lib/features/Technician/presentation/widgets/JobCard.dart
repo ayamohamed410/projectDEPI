@@ -221,7 +221,6 @@ class Jobcard extends StatelessWidget {
           children: [
             // Top Row: Request Number & Status Badge
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   job.requestNumber.isEmpty ? '#7H-0000' : job.requestNumber,
@@ -231,15 +230,26 @@ class Jobcard extends StatelessWidget {
                     fontSize: 14,
                   ),
                 ),
-                Row(
-                  children: [
-                    Text(
-                      formattedDate,
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                    ),
-                    const SizedBox(width: 8),
-                    _buildStatusBadge(isCompleted, isCancelled, isDisputed),
-                  ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          formattedDate,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _buildStatusBadge(isCompleted, isCancelled, isDisputed),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -265,17 +275,14 @@ class Jobcard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.info_outline, size: 18, color: Colors.blueGrey),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Dispatched cancellation protection',
-                          style: TextStyle(fontSize: 12, color: Colors.black87),
-                        ),
-                      ],
+                    const Icon(Icons.info_outline, size: 18, color: Colors.blueGrey),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Dispatched cancellation protection',
+                        style: TextStyle(fontSize: 12, color: Colors.black87),
+                      ),
                     ),
                   ],
                 ),
@@ -309,9 +316,13 @@ class Jobcard extends StatelessWidget {
                               children: [
                                 const Icon(Icons.location_on_outlined, size: 12, color: Colors.grey),
                                 const SizedBox(width: 4),
-                                Text(
-                                  job.customerArea,
-                                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                                Flexible(
+                                  child: Text(
+                                    job.customerArea,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                                  ),
                                 ),
                               ],
                             ),
@@ -349,7 +360,7 @@ class Jobcard extends StatelessWidget {
                     ),
                   )
                 else ...[
-                  _buildRatingPill(job),
+                  Flexible(child: _buildRatingPill(job)),
                 ],
               ],
             ),
@@ -445,6 +456,7 @@ class Jobcard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.star, size: 14, color: Colors.amber),
             const SizedBox(width: 4),
@@ -453,9 +465,13 @@ class Jobcard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
             ),
             const SizedBox(width: 4),
-            Text(
-              '"${job.reviewText}"',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+            Flexible(
+              child: Text(
+                '"${job.reviewText}"',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+              ),
             ),
           ],
         ),

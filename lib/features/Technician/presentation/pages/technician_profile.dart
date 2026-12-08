@@ -73,29 +73,31 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: Colors.white,
-      title: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            Container(
-              width: 24,
-              height: 24,
-              decoration: const BoxDecoration(
-                color: Color.fromARGB(255, 62, 131, 215),
-                shape: BoxShape.circle,
-              ),
+      titleSpacing: 12,
+      title: Row(
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: const BoxDecoration(
+              color: Color.fromARGB(255, 62, 131, 215),
+              shape: BoxShape.circle,
             ),
-            const SizedBox(width: 8),
-            const Text(
+          ),
+          const SizedBox(width: 8),
+          const Flexible(
+            child: Text(
               'Technician Profile',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       actions: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
+          padding: const EdgeInsets.only(right: 12),
           child: Row(
             children: [
               buildCustomContainer(
@@ -253,16 +255,19 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: const [
-                  Icon(Icons.handyman_outlined,
-                      color: AppColors.primary, size: 18),
-                  SizedBox(width: 8),
-                  Text('Core Specialties', style: AppTextStyles.sectionHeader),
-                ],
+              const Icon(Icons.handyman_outlined,
+                  color: AppColors.primary, size: 18),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Core Specialties',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.sectionHeader,
+                ),
               ),
+              const SizedBox(width: 8),
               Text('${p.specialties.length} Certified'),
             ],
           ),
@@ -278,7 +283,14 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
                           const Icon(Icons.build_outlined,
                               color: AppColors.primary),
                           const SizedBox(width: 4),
-                          Text(s, style: AppTextStyles.cardTitle),
+                          Flexible(
+                            child: Text(
+                              s,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.cardTitle,
+                            ),
+                          ),
                         ],
                       ),
                     ))
@@ -298,16 +310,30 @@ class _Sc22TechnicianProfileState extends State<Sc22TechnicianProfile> {
             children: const [
               Icon(Icons.access_time, color: AppColors.primary, size: 18),
               SizedBox(width: 8),
-              Text('Working Hours & Availability',
-                  style: AppTextStyles.sectionHeader),
+              Expanded(
+                child: Text(
+                  'Working Hours & Availability',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.sectionHeader,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(p.workingDays, style: AppTextStyles.cardTitle),
-              Text(p.workingHours, style: AppTextStyles.bodySmall),
+              Expanded(
+                child: Text(p.workingDays, style: AppTextStyles.cardTitle),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  p.workingHours,
+                  textAlign: TextAlign.end,
+                  style: AppTextStyles.bodySmall,
+                ),
+              ),
             ],
           ),
           if (p.emergencyAvailable) ...[
