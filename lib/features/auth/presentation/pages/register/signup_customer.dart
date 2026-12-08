@@ -1,3 +1,4 @@
+import '../../../../home/data/service_area_matcher.dart';
 
 import 'package:flutter/material.dart';
 
@@ -43,6 +44,8 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
 
   String? _locationMethod;
   String? _governorate;
+  String? _gpsGovernorate;
+  String? _gpsArea;
   String? _currentAddress;
 
   double? _latitude;
@@ -154,12 +157,32 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
         position.latitude,
         position.longitude,
       );
+      // Resolve a coarse public service area without publishing GPS coordinates.
+      String? gpsGovernorate;
+      String? gpsArea;
+      try {
+        final places = await _geocoding.placemarkFromCoordinates(
+          position.latitude, position.longitude,
+        );
+        if (places.isNotEmpty) {
+          final place = places.first;
+          gpsGovernorate = ServiceAreaMatcher.governorate(place.administrativeArea)
+              ?? ServiceAreaMatcher.governorate(place.subAdministrativeArea);
+          gpsArea = (place.locality?.trim().isNotEmpty ?? false)
+              ? place.locality!.trim()
+              : place.subAdministrativeArea?.trim();
+        }
+      } catch (_) {
+        // Reverse-geocoding can be unavailable; keep GPS private and continue.
+      }
 
       if (!mounted) return;
 
       setState(() {
         _latitude = position.latitude;
         _longitude = position.longitude;
+        _gpsGovernorate = gpsGovernorate;
+        _gpsArea = gpsArea;
         _currentAddress = address;
         _locationMethod = 'gps';
 
@@ -257,11 +280,11 @@ class _SignupCustomerScreenState extends State<SignupCustomerScreen> {
 
         governorate: _locationMethod == 'manual'
             ? _governorate
-            : null,
+            : _gpsGovernorate,
 
         area: _locationMethod == 'manual'
             ? _areaController.text.trim()
-            : null,
+            : _gpsArea,
 
         streetAddress: _locationMethod == 'manual'
             ? _streetAddressController.text.trim()

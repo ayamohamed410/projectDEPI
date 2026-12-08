@@ -33,16 +33,6 @@ class CustomAppBar extends StatelessWidget {
         ),
         Row(
           children: [
-            IconButton(
-              icon: const Icon(
-                Icons.notifications_outlined,
-                color: Colors.black87,
-              ),
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Notifications are not available yet.')),
-              ),
-            ),
-            const SizedBox(width: 4),
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,

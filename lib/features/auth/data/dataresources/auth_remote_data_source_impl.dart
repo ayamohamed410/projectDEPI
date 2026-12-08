@@ -213,6 +213,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'name': name,
         'specialization': specialization,
         'experience': experience,
+        // Only coarse public service-area data; never publish precise GPS/street.
+        'governorate': governorate ?? '',
+        'area': area ?? '',
       });
     } on FirebaseException catch (error) {
       debugPrint(

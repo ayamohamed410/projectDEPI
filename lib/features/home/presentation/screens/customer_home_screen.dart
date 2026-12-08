@@ -82,14 +82,10 @@ class _LocationAndTierRow extends StatelessWidget {
                       .snapshots(),
                   builder: (context, snapshot) {
                     final data = snapshot.data?.data();
-                    final address = data?['address'];
-                    String label = 'Location not set';
-                    if (address is Map) {
-                      final area = (address['area'] ?? '').toString().trim();
-                      final street = (address['street'] ?? '').toString().trim();
-                      final parts = [area, street].where((part) => part.isNotEmpty);
-                      if (parts.isNotEmpty) label = parts.join(', ');
-                    }
+                    final governorate = (data?['governorate'] ?? '').toString().trim();
+                    final area = (data?['area'] ?? '').toString().trim();
+                    final parts = [area, governorate].where((part) => part.isNotEmpty);
+                    final label = parts.isEmpty ? 'Location not set' : parts.join(', ');
                     return _addressLabel(label);
                   },
                 ),
