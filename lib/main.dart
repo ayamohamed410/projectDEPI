@@ -1,4 +1,4 @@
-/*import 'package:final_depi/app/app.dart';
+import 'package:final_depi/app/app.dart';
 import 'package:final_depi/core/services/local_storage_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -34,13 +34,14 @@ Future<void> main() async {
 
 
 
-*/
+
 
 
 
 
 
 /*                 ************* chrome*************/
+/*
 import 'package:final_depi/app/app.dart';
 import 'package:flutter/material.dart';
 
@@ -78,4 +79,4 @@ Future<void> main() async {
     ),
   );
 }
-
+*/
