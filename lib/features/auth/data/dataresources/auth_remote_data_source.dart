@@ -1,3 +1,4 @@
+
 import '../models/user_model.dart';
 
 abstract class AuthRemoteDataSource {
@@ -11,6 +12,14 @@ abstract class AuthRemoteDataSource {
     required String email,
     required String phone,
     required String password,
+
+    // Location
+    String? governorate,
+    String? area,
+    String? streetAddress,
+    double? latitude,
+    double? longitude,
+    String? locationMethod,
   });
 
   Future<UserModel> signUpTechnician({
@@ -21,7 +30,16 @@ abstract class AuthRemoteDataSource {
     required String specialization,
     required String experience,
     required double hourlyRate,
+
+    // Location
+    String? governorate,
+    String? area,
+    String? streetAddress,
+    double? latitude,
+    double? longitude,
+    String? locationMethod,
   });
+
   Future<UserModel> signInWithGoogle();
 
   Future<void> logout();

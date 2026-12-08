@@ -1,3 +1,4 @@
+
 import '../entities/user_entity.dart';
 import '../repositories/auth_repository.dart';
 
@@ -13,7 +14,13 @@ class SignUpTechnicianUseCase {
     required String password,
     required String specialization,
     required String experience,
-    required double hourlyRate
+    required double hourlyRate,
+    String? governorate,
+    String? area,
+    String? streetAddress,
+    double? latitude,
+    double? longitude,
+    String? locationMethod,
   }) {
     return repository.signUpTechnician(
       name: name,
@@ -23,6 +30,12 @@ class SignUpTechnicianUseCase {
       specialization: specialization,
       experience: experience,
       hourlyRate: hourlyRate,
+      governorate: governorate,
+      area: area,
+      streetAddress: streetAddress,
+      latitude: latitude,
+      longitude: longitude,
+      locationMethod: locationMethod,
     );
   }
 }

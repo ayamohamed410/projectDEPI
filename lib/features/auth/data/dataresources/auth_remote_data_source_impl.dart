@@ -122,11 +122,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
 
   @override
+
+  @override
   Future<UserModel> signUpCustomer({
     required String name,
     required String email,
     required String phone,
     required String password,
+    String? governorate,
+    String? area,
+    String? streetAddress,
+    double? latitude,
+    double? longitude,
+    String? locationMethod,
   }) async {
     final credential = await _createFirebaseAccount(
       email: email,
@@ -141,11 +149,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       email: email,
       phone: phone,
       role: 'customer',
+      governorate: governorate,
+      area: area,
+      streetAddress: streetAddress,
+      latitude: latitude,
+      longitude: longitude,
+      locationMethod: locationMethod,
     );
 
-    await firestore.collection('users').doc(uid).set(
-      user.toJson(),
-    );
+    await firestore.collection('users').doc(uid).set(user.toJson());
 
     return user;
   }
@@ -158,7 +170,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String password,
     required String specialization,
     required String experience,
-    required double hourlyRate
+    required double hourlyRate,
+    String? governorate,
+    String? area,
+    String? streetAddress,
+    double? latitude,
+    double? longitude,
+    String? locationMethod,
   }) async {
     final credential = await _createFirebaseAccount(
       email: email,
@@ -176,30 +194,37 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       specialization: specialization,
       experience: experience,
       hourlyRate: hourlyRate,
+      governorate: governorate,
+      area: area,
+      streetAddress: streetAddress,
+      latitude: latitude,
+      longitude: longitude,
+      locationMethod: locationMethod,
     );
 
-    await firestore.collection('users').doc(uid).set(
-      user.toJson(),
-    );
+    await firestore.collection('users').doc(uid).set(user.toJson());
 
-    // Publish only the non-sensitive profile used by customer technician lists.
-    // This requires the technician self-publish Firestore rule in README.
-    // Keep account registration successful if publication is not permitted yet;
-    // an administrator can backfill missing public profiles safely.
+
     try {
-      await firestore.collection('technician_public_profiles').doc(uid).set({
+      await firestore
+          .collection('technician_public_profiles')
+          .doc(uid)
+          .set({
         'name': name,
         'specialization': specialization,
         'experience': experience,
       });
     } on FirebaseException catch (error) {
-      // Don't expose email or phone in the public collection.
-      // The account still exists; the public profile must be synchronized.
-      debugPrint('Could not publish technician public profile: ${error.code}');
+      debugPrint(
+        'Could not publish technician public profile: ${error.code}',
+      );
     }
 
     return user;
   }
+
+
+
 
   @override
   Future<UserModel> signInWithGoogle() async {
