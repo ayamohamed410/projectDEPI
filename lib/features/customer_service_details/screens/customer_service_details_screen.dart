@@ -45,104 +45,131 @@ class _CustomerServiceDetailsScreenState
     _handledCompletionRequest = true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
+      if (!mounted) {
+        _dialogOpen = false;
+        return;
+      }
 
       final reasonController = TextEditingController();
       var showIssueForm = false;
+      var isSubmitting = false;
+      String? submissionError;
 
-      await showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) {
-          return StatefulBuilder(
-            builder: (context, setDialogState) {
-              return AlertDialog(
-                title: Text(
-                  showIssueForm ? 'Report a Problem' : 'Service Completion',
-                ),
-                content: showIssueForm
-                    ? TextField(
-                        controller: reasonController,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          hintText: 'Describe the problem...',
-                          border: OutlineInputBorder(),
-                        ),
-                      )
-                    : const Text('Has the technician completed the service?'),
-                actions: [
-                  if (!showIssueForm)
-                    TextButton(
-                      onPressed: () {
-                        setDialogState(() {
-                          showIssueForm = true;
-                        });
-                      },
-                      child: const Text('No, there is a problem'),
-                    ),
-                  if (showIssueForm)
-                    TextButton(
-                      onPressed: () {
-                        setDialogState(() {
-                          showIssueForm = false;
-                        });
-                      },
-                      child: const Text('Back'),
-                    ),
-                  ElevatedButton(
-                    onPressed: () async {
-                      if (showIssueForm) {
-                        final reason = reasonController.text.trim();
+      try {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) {
+            return StatefulBuilder(
+              builder: (dialogContext, setDialogState) {
+                Future<void> submit() async {
+                  if (isSubmitting) return;
+                  final reason = reasonController.text.trim();
+                  if (showIssueForm && reason.isEmpty) {
+                    setDialogState(() {
+                      submissionError = 'Please describe the problem.';
+                    });
+                    return;
+                  }
 
-                        if (reason.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Please describe the problem.'),
-                            ),
-                          );
-                          return;
-                        }
+                  setDialogState(() {
+                    isSubmitting = true;
+                    submissionError = null;
+                  });
 
-                        try {
-                          await JobsRepository().reportIssue(job.id, reason);
+                  try {
+                    final repository = JobsRepository();
+                    if (showIssueForm) {
+                      await repository.reportIssue(job.id, reason);
+                    } else {
+                      await repository.confirmCompletion(job.id);
+                    }
 
-                          if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext);
-                          }
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Could not report issue: $e'),
-                            ),
-                          );
-                        }
-                      } else {
-                        try {
-                          await JobsRepository().confirmCompletion(job.id);
+                    if (!dialogContext.mounted) return;
+                    Navigator.of(dialogContext).pop();
+                  } catch (error) {
+                    if (!dialogContext.mounted) return;
+                    setDialogState(() {
+                      isSubmitting = false;
+                      // Show the error INSIDE the dialog, not behind it.
+                      submissionError =
+                          'Could not submit your response. Please try again.\n$error';
+                    });
+                  }
+                }
 
-                          if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext);
-                          }
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Could not confirm completion: $e'),
-                            ),
-                          );
-                        }
-                      }
-                    },
-                    child: Text(showIssueForm ? 'Submit' : 'Yes, completed'),
+                return AlertDialog(
+                  title: Text(
+                    showIssueForm ? 'Report a Problem' : 'Service Completion',
                   ),
-                ],
-              );
-            },
-          );
-        },
-      );
-
-      reasonController.dispose();
-      _dialogOpen = false;
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (showIssueForm)
+                          TextField(
+                            controller: reasonController,
+                            enabled: !isSubmitting,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              hintText: 'Describe the problem...',
+                              border: OutlineInputBorder(),
+                            ),
+                          )
+                        else
+                          const Text(
+                            'Has the technician completed the service?',
+                          ),
+                        if (submissionError != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            submissionError!,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        ],
+                        if (isSubmitting) ...[
+                          const SizedBox(height: 12),
+                          const Center(child: CircularProgressIndicator()),
+                        ],
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    if (!showIssueForm)
+                      TextButton(
+                        onPressed: isSubmitting
+                            ? null
+                            : () => setDialogState(() {
+                                showIssueForm = true;
+                                submissionError = null;
+                              }),
+                        child: const Text('No, there is a problem'),
+                      ),
+                    if (showIssueForm)
+                      TextButton(
+                        onPressed: isSubmitting
+                            ? null
+                            : () => setDialogState(() {
+                                showIssueForm = false;
+                                submissionError = null;
+                              }),
+                        child: const Text('Back'),
+                      ),
+                    ElevatedButton(
+                      onPressed: isSubmitting ? null : submit,
+                      child: Text(showIssueForm ? 'Submit' : 'Yes, completed'),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+      } finally {
+        reasonController.dispose();
+        _dialogOpen = false;
+      }
     });
   }
 
