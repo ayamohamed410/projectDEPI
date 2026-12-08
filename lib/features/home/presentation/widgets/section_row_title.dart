@@ -1,6 +1,5 @@
 // Section title
 import 'package:final_depi/core/theme/app_colors.dart';
-import 'package:final_depi/features/home/presentation/screens/request_details_screen.dart';
 import 'package:flutter/material.dart';
 
 class SectionTitle extends StatelessWidget {
