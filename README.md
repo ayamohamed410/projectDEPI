@@ -110,3 +110,11 @@ Traditional service directories often require users to navigate rigid, multi-lay
 - **Security:** All network communications executed over HTTPS with secure Firebase security rules for database access.
 - **Usability:** Clean UI following Google's Material Design 3 guidelines with light/dark theme support.
 - **Maintainability:** Loose coupling achieved using Clean Architecture (Domain, Data, and Presentation layers).
+
+
+
+## 📌 Project Infographic
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/faf901b0-0346-4e20-8dfa-8c1621608f3f" alt="7elhaly Project Summary" width="900"/>
+</p>
